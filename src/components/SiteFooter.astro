@@ -1,0 +1,88 @@
+---
+import { BRANDS_ORDERED, SITE_INFO } from '../lib/ssot';
+
+const topSix = BRANDS_ORDERED.slice(0, 6);
+---
+<footer class="jcpc-colophon">
+  <div class="jcpc-wrap">
+    <div class="jcpc-footer-grid">
+      <div class="jcpc-footer-col">
+        <h2>{SITE_INFO.name}</h2>
+        <p>面向中文读者的跨境网络服务评测与套餐资费参考站，统一按计费周期核对月均与实际支付总额。</p>
+        <p class="jcpc-mono">{SITE_INFO.domain}</p>
+        <p>
+          Telegram 联络：
+          <a href={SITE_INFO.telegramUrl} target="_blank" rel="nofollow noopener noreferrer">
+            {SITE_INFO.telegramHandle}
+          </a>
+        </p>
+      </div>
+
+      <div class="jcpc-footer-col">
+        <h2>评测榜单</h2>
+        <ul class="jcpc-footer-links">
+          <li><a href="/rankings/">综合榜单（20家）</a></li>
+          <li><a href="/brands/">全部品牌档案</a></li>
+          <li><a href="/compare/">多品牌横向对比</a></li>
+        </ul>
+      </div>
+
+      <div class="jcpc-footer-col">
+        <h2>前六档案直达</h2>
+        <ul class="jcpc-footer-links">
+          {topSix.map((brand) => (
+            <li>
+              <a href={`/brands/${brand.slug}/`}>
+                #{brand.rank} {brand.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="jcpc-footer-col">
+        <h2>资费与工具</h2>
+        <ul class="jcpc-footer-links">
+          <li><a href="/plans/">全部资费账本</a></li>
+          <li><a href="/plans/#monthly">月付弹性方案</a></li>
+          <li><a href="/plans/#annual">年付月均对比</a></li>
+          <li><a href="/plans/#onetime">不限时流量包</a></li>
+          <li><a href="/tools/">单 GB 与预算工具</a></li>
+        </ul>
+      </div>
+
+      <div class="jcpc-footer-col">
+        <h2>文库与问答</h2>
+        <ul class="jcpc-footer-links">
+          <li><a href="/articles/">测评文库目录</a></li>
+          <li><a href="/faq/">常见问答中心</a></li>
+          <li><a href="/faq/?cat=计费与价格">计费与价格问答</a></li>
+          <li><a href="/faq/?cat=客户端与协议">客户端与协议问答</a></li>
+          <li><a href="/search/">站内搜索</a></li>
+        </ul>
+      </div>
+
+      <div class="jcpc-footer-col">
+        <h2>规范与说明</h2>
+        <ul class="jcpc-footer-links">
+          <li><a href="/methodology/">评测与排序方法</a></li>
+          <li><a href="/about/">关于本站</a></li>
+          <li><a href="/disclosure/">商业合作披露</a></li>
+          <li><a href="/privacy/">隐私政策</a></li>
+          <li><a href="/disclaimer/">免责声明</a></li>
+        </ul>
+      </div>
+
+      <div class="jcpc-footer-col">
+        <h2>数据与版权声明</h2>
+        <p>综合榜单包含固定业务席位与持久化区间锁定序列，不等同于第三方客观测速排名。</p>
+        <p>参考价归档口径为 2026-12，实际成交金额及优惠条件以服务商结账页显示为准。</p>
+      </div>
+    </div>
+
+    <div class="jcpc-footer-bottom">
+      <span>© 2026–2027 {SITE_INFO.name}（{SITE_INFO.domain}）</span>
+      <span>本站部分出站注册链接含推广关系，详见 <a href="/disclosure/">商业合作披露</a>。</span>
+    </div>
+  </div>
+</footer>

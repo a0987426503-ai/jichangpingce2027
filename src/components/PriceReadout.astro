@@ -1,0 +1,26 @@
+---
+import type { ComputedPlanPricing } from '../lib/pricing';
+import { formatYuan } from '../lib/pricing';
+
+export interface Props {
+  pricing: ComputedPlanPricing;
+  compact?: boolean;
+}
+
+const { pricing, compact = false } = Astro.props;
+---
+<div class="jcpc-price-box">
+  <div class="jcpc-price-main">
+    <span>{pricing.primaryPriceDisplay}</span>
+    {pricing.hasExclusiveDiscount && pricing.cycle !== 'annual' && pricing.cycle !== 'custom' && (
+      <del>{formatYuan(pricing.originalPrice)}</del>
+    )}
+    {pricing.hasExclusiveDiscount && (pricing.cycle === 'annual' || pricing.cycle === 'custom') && (
+      <del>{formatYuan(pricing.originalPrice)}/年</del>
+    )}
+  </div>
+  <div class="jcpc-price-sub">
+    {pricing.secondaryPriceDisplay}
+    {!compact && ` · ${pricing.quotaLabel}`}
+  </div>
+</div>

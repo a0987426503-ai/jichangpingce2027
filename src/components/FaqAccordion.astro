@@ -1,0 +1,18 @@
+---
+import type { FaqItemRecord } from '../lib/schema-types';
+
+export interface Props {
+  items: FaqItemRecord[];
+  openFirst?: boolean;
+}
+
+const { items, openFirst = false } = Astro.props;
+---
+<div class="jcpc-faq-list">
+  {items.map((item, idx) => (
+    <details class="jcpc-faq-item" data-faq-cat={item.category} data-faq-brand={item.brandSlug ?? 'site'} open={openFirst && idx === 0}>
+      <summary>{item.question}</summary>
+      <p class="jcpc-faq-a">{item.answer}</p>
+    </details>
+  ))}
+</div>

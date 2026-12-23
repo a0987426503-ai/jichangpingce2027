@@ -1,0 +1,123 @@
+{
+  "id": "JCPC-087",
+  "slug": "git-ssh-vs-https-over-proxy-guide",
+  "title": "开发者终端下 Git 走代理：SSH 22 端口与 HTTPS 克隆的分流基础思路",
+  "seoTitle": "Git走代理配置：SSH 与 HTTPS 克隆基础思路 — 机场测评2027",
+  "description": "面向研发人员对比 Git 使用 HTTPS 与 SSH 协议访问代码托管平台时的代理差异，讲解 git config 局部代理、SSH Config ProxyCommand 转发、443 端口备选方案以及避免影响国内仓库的分流习惯。",
+  "primaryKeyword": "Git走代理配置",
+  "intentType": "开发工具代理配置",
+  "topicSlug": "client-guides",
+  "topicLabel": "客户端兼容与配置常识",
+  "datePublished": "2026-12-23",
+  "dateModified": "2026-12-23",
+  "readingMinutes": 6,
+  "answerFirst": "在代理客户端只开系统代理的情况下，Git 的 HTTPS 克隆和 SSH 克隆默认都不会自动走代理。HTTPS 方式适合在 git config 里按域名单独指定本地 HTTP 端口，配置最直观；SSH 方式走的是 22 端口或 443 备选端口，需要通过 SSH Config 的 ProxyCommand 或开启客户端 TUN 模式才能接管。无论哪一种，都应按仓库域名局部生效，切忌让公司内网和国内托管站也绕行。",
+  "sections": [
+    {
+      "heading": "先分清 HTTPS 与 SSH 在网络层的核心区别",
+      "paragraphs": [
+        "很多开发者习惯在网页上浏览海外代码平台没问题，一回到终端里 git clone 或 git push 就卡死超时，误以为节点掉线。其实 Git 默认并不读取浏览器或图形界面里的系统代理开关：HTTPS 方式连接目标的 443 端口，可以通过 http.proxy 参数直接对接本地 HTTP 代理端口；而 SSH 方式走的是独立的 SSH 协议（默认 22 端口），必须依赖专门的 SSH 转发配置或虚拟网卡接管。",
+        "此外，部分公司办公网或学校校园网防火墙会直接封锁出站 22 端口，有时即使代理已经接管，某些节点服务端也可能限制 22 端口转发。理解这一点，就能避免把一下午浪费在无谓地重新生成 SSH 密钥上。"
+      ],
+      "bullets": [
+        "日常拉取公开库或需要简洁排障时，HTTPS 配合按域名代理配置往往最省心。",
+        "已经长期维护 SSH 密钥免密推送的开发者，可以在 ~/.ssh/config 里仅对特定托管域名启用代理转发。",
+        "如果公司防火墙或部分节点限制 22 端口，主流平台通常也支持将 SSH 切换到 443 端口域名作为合规备选。"
+      ]
+    },
+    {
+      "heading": "HTTPS 克隆：用“按域名局部代理”代替全局写入",
+      "paragraphs": [
+        "最常见的新手误操作是直接执行全局命令把所有 http.proxy 都指向本地端口，结果第二天拉取公司内网 GitLab 或国内代码托管仓库时全部报错超时。更干净的写法是利用 Git 支持的 URL 前缀匹配能力，只让指定海外托管站点走本地代理端口。",
+        "配置思路如下（请替换为客户端实际监听的本地 HTTP 地址与端口，常见如回环地址加混合端口）：在终端执行 git config --global，针对目标托管站点的 HTTPS 前缀指定本地 HTTP 代理地址，这样只有访问该站点的 HTTPS 请求才会走代理，其余国内平台与内网 IP 依然保持高速直连。需要取消时，使用 --unset 参数即可立即还原。"
+      ]
+    },
+    {
+      "heading": "SSH 克隆：通过 SSH Config 按主机转发",
+      "paragraphs": [
+        "如果你偏好 git@ 开头的 SSH 地址，就不必依赖 http.proxy，因为 Git 的 SSH 子进程不会读取它。推荐在用户目录下的 ~/.ssh/config 文件中为特定 Host 段落添加 ProxyCommand，把连接交给本地 SOCKS5 或 HTTP 代理端口转发。",
+        "在 macOS 或 Linux 上通常可配合内置的 nc（netcat）工具，例如为 Host github.com 指定 HostName 与 Port 后，加上 ProxyCommand 并传入 SOCKS5 类型参数、回环地址与客户端本地监听端口（若本地为 HTTP 代理则改用 connect 参数，不同系统 nc 参数略有差异）。在 Windows Git Bash 环境下则常用自带的 connect.exe 工具完成同等转发。这样配置后，只有连接该域名时才触发代理，完全不影响你 SSH 登录自己的国内测试服务器。"
+      ],
+      "bullets": [
+        "改完 ~/.ssh/config 后，先用 ssh -T git@github.com 做一次轻量握手自测，能迅速确认是网络问题还是密钥问题。",
+        "若遇到 22 端口被拦截超时，检查该平台是否提供官方的 ssh.github.com 443 端口入口并对应调整 HostName 与 Port。",
+        "若你长期使用代理客户端的 TUN 虚拟网卡模式且规则已收录目标域名，则通常无需再叠加手写 ProxyCommand，避免双重配置打架。"
+      ]
+    },
+    {
+      "heading": "大仓库克隆省流与推送稳定性习惯",
+      "paragraphs": [
+        "常规业务源码提交增量很小，但遇到动辄包含十年提交历史或启用 Git LFS 大文件资源的开源仓库，一次完整克隆可能瞬间消耗数 GB 配额。阅读或编译第三方开源项目时，加上 --depth 1 参数做浅克隆，只拉取最新一次快照，往往能省下大量下载等待与套餐流量。",
+        "如果某个仓库确实需要拉取完整历史且中途频频断流，先检查当前节点是否处于稳定 1x 计费线路，也可以尝试适当调大 HTTP 缓冲区或换用支持断线重连的常规环境。按站内归档中的开发场景口径来看，合理做好局部代理与浅克隆后，绝大多数常规研发人员每月的 Git 流量占比都非常克制。"
+      ]
+    }
+  ],
+  "table": {
+    "caption": "Git HTTPS 与 SSH 走代理方式对比一览",
+    "headers": ["对比维度", "HTTPS 局部代理", "SSH Config 转发", "TUN 虚拟网卡接管"],
+    "rows": [
+      ["依赖端口", "HTTPS 443", "SSH 22（或官方 443 备选）", "自动在系统层按规则拦截"],
+      ["配置位置", "git config 按域名参数", "~/.ssh/config 指定 Host", "代理客户端主界面开关"],
+      ["是否影响内网/国内站", "按域名限定则不影响", "仅匹配对应 Host 不影响", "依赖规则白名单，需留意内网段"],
+      ["排障复杂度", "低，易随时 --unset 还原", "中，需区分 nc/connect 参数", "低，但易与公司 VPN 冲突"]
+    ]
+  },
+  "relatedBrands": ["jilianyun", "guangsuyun"],
+  "internalLinks": [
+    { "label": "开发者 Git 与 Docker 流量规划", "url": "/articles/developer-git-docker-traffic-planning/", "note": "综合核算源码拉取与镜像构建月流量" },
+    { "label": "TUN 模式与系统代理对比", "url": "/articles/tun-mode-vs-system-proxy-when-to-use/", "note": "权衡局部命令配置与全局网卡接管" },
+    { "label": "VLESS 与 Trojan 协议兼容", "url": "/articles/vless-vs-trojan-device-compatibility/", "note": "多终端环境下的常见协议兼容注意事项" }
+  ],
+  "faqs": [
+    {
+      "id": "jcpc-087-f01",
+      "question": "浏览器里能正常打开代码仓库网页，为什么终端 git clone 一直超时？",
+      "answer": "这是因为代理客户端默认只开启系统 HTTP 代理，浏览器会自动读取该设置，而命令行里的 Git（无论是 HTTPS 还是 SSH）通常不会主动继承桌面系统代理。需要在 git config 中按域名单独指定代理端口，或在 SSH 配置文件里添加 ProxyCommand 转发，也可以改用代理客户端的 TUN 虚拟网卡模式接管终端流量。"
+    },
+    {
+      "id": "jcpc-087-f02",
+      "question": "配置了 git config --global http.proxy 后，内网代码库拉取失败怎么办？",
+      "answer": "这是因为全局不带域名限定的 http.proxy 会把包括公司内网 GitLab、局域网地址以及国内代码托管平台在内的所有 HTTPS 请求都强行送往本地代理端口，若代理节点无法回连你的内网就会立刻报错。最干净的改法是先执行 unset 移除全局 proxy，再改用带具体域名修饰的局部代理语法。"
+    },
+    {
+      "id": "jcpc-087-f03",
+      "question": "为什么 HTTPS 走代理能正常拉代码，换成 SSH 地址却连不上？",
+      "answer": "HTTPS 连接和 SSH 连接走了完全不同的协议栈与配置文件：git config 里的 http.proxy 只对 HTTPS 生效，SSH 子进程根本不会读取它。同时 SSH 默认走 22 端口，部分校园网、公司防火墙或代理节点本身可能会拦掉 22 端口。排查时需确认 ~/.ssh/config 的 ProxyCommand 配置，并测试是否需要改走官方 443 端口 SSH 入口。"
+    },
+    {
+      "id": "jcpc-087-f04",
+      "question": "SSH 配置了 ProxyCommand 之后，用 ssh 登录国内云服务器会受到影响吗？",
+      "answer": "不会，只要你把 ProxyCommand 缩进写在对应的特定 Host 段落下面（例如 Host github.com），不要误写到 Host * 通配段里面就行。按主机名精确隔离之后，连接你自己的国内测试机或公司跳板机依然完全走直连，只有访问目标海外代码托管平台时才会触发本地代理转发。"
+    },
+    {
+      "id": "jcpc-087-f05",
+      "question": "如果已经开启了客户端 TUN 模式，还需要再手动配 git config 代理吗？",
+      "answer": "通常不需要，而且同时叠加两套配置有时反而容易混淆排障。如果 TUN 模式下目标域名已经走代理且测试克隆顺畅，建议把之前手写过的多余 http.proxy 或 ProxyCommand 清理掉，避免哪天关闭代理软件忘记取消局部配置，导致下次在直连网络下拉代码反而报本地端口拒绝连接。"
+    },
+    {
+      "id": "jcpc-087-f06",
+      "question": "git clone 时提示本地回环代理端口 connection refused 通常是什么原因？",
+      "answer": "这条报错的意思很直白：Git 试图把请求交给本机指定端口上的代理软件，但那个端口此刻没人监听。常见原因有两个：一是代理客户端还没打开或已经被退出；二是你的代理客户端实际使用的混合端口或 HTTP 端口与配置里填写的数字并不一致（不同客户端默认监听端口各不相同）。打开客户端设置核对真实监听端口即可。"
+    },
+    {
+      "id": "jcpc-087-f07",
+      "question": "为什么有的开源仓库克隆下来只有几十 MB，有的却突然吃掉几 GB 流量？",
+      "answer": "体积差异主要来自提交历史深度和是否包含大体积二进制资源（例如 Git LFS 管理的模型、音视频、测试数据包）。如果只是想浏览源码或跑一次本地编译，完全可以加上 --depth 1 参数做浅克隆，只拉取当前分支最新快照；如果确实碰到 LFS 大包，则务必先看清体积并确认节点处于 1x 计费模式。"
+    },
+    {
+      "id": "jcpc-087-f08",
+      "question": "推送几百 MB 的代码变更时，HTTPS 方式总是报错中途断开怎么办？",
+      "answer": "大体积推送遇阻时，先检查代理节点是否稳定、是否恰好在晚高峰发生短时抖动；同时可以把代码里误提交的大型编译产物或缓存目录排查出来（检查 .gitignore），避免反复传输无用的二进制文件。另外留意 git 推送超时参数和缓冲区设置，如果仓库确实含大量资源，拆分成小批次提交也更稳妥。"
+    },
+    {
+      "id": "jcpc-087-f09",
+      "question": "Windows 上自带的 PowerShell 和 Git Bash 在使用 SSH 代理时写法一样吗？",
+      "answer": "配置文件路径通常是相通的（用户主目录下的 .ssh/config），但 ProxyCommand 里调用的转发小工具路径往往不同。Git Bash 通常自带 connect.exe（位于 Git 安装目录的 mingw64/bin 下），写清楚完整路径在两边都能稳定调用；而若终端同时混用系统内置 OpenSSH 与 Git 自带 SSH，需确认自己实际执行的是哪一个版本。"
+    },
+    {
+      "id": "jcpc-087-f10",
+      "question": "平时写代码主要通过 SSH 和 HTTPS 拉取仓库，怎么选协议兼容更省心的服务？",
+      "answer": "无论采用 VLESS 还是 Trojan 协议，对上层 Git 工具来说都是透明的本地端口转发，日常使用差别不大。更关键的是确认你所选的客户端内核能顺畅解析对应协议、并留出清晰的规则分流能力。若手头同时有老旧设备或特殊脚本工具需要兼容，可关注站内同时支持 VLESS 与 Trojan 双协议的极连云等方案作为参考。"
+    }
+  ]
+}

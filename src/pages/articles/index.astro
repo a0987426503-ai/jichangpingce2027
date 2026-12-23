@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ARTICLES, ARTICLE_COUNTS } from '../../lib/articles';
+import { ARTICLE_TOPICS, BRANDS_ORDERED, SITE_INFO, SSOT_COUNTS } from '../../lib/ssot';
+import { buildBreadcrumbJsonLd } from '../../lib/schema';
+
+const totalUniqueFaqs = SSOT_COUNTS.uniqueFaqs + ARTICLE_COUNTS.faqs;
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '测评文库', url: `${SITE_INFO.url}articles/` },
+  ]),
+];
+---
+<BaseLayout
+  title="测评文库与专题指南目录 — 机场测评2027"
+  description={`机场测评2027 测评文库汇总 ${ARTICLE_COUNTS.published} 篇独立选题长文与 6 大专题方向，覆盖场景选型、资费精算、客户端兼容、排障实操与 20 家品牌结构评述。`}
+  canonicalPath="/articles/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">测评文库</li>
+        </ol>
+      </nav>
+      <h1>测评文库与专题指南</h1>
+      <p>
+        集中收录 {ARTICLE_COUNTS.published} 篇围绕真实账单核算、计费规则辨析、协议兼容与排障实操编写的专题长文，并与 {SSOT_COUNTS.brands} 份品牌档案及 {totalUniqueFaqs} 条去重问答双向关联。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap">
+      <div class="jcpc-section-head">
+        <div>
+          <h2>专题长文目录（{ARTICLE_COUNTS.published} 篇）</h2>
+          <p class="jcpc-section-sub">每篇文章均附核心结论速读、同口径对照表与 10 条专属问答，支持按专题快速筛选。</p>
+        </div>
+        <a href="/search/">站内全文搜索 →</a>
+      </div>
+
+      <div class="jcpc-controls" role="region" aria-label="按专题筛选文章">
+        <select id="art-topic" class="jcpc-select" aria-label="选择专题分类">
+          <option value="all">全部专题（{ARTICLES.length}）</option>
+          {ARTICLE_TOPICS.filter((t) => ARTICLES.some((a) => a.topicSlug === t.slug)).map((topic) => (
+            <option value={topic.slug}>
+              {topic.title}（{ARTICLES.filter((a) => a.topicSlug === topic.slug).length}）
+            </option>
+          ))}
+        </select>
+        <input id="art-search" class="jcpc-input" type="search" placeholder="搜索文章标题、关键词，如：年付、买断、VLESS、优惠码…" aria-label="筛选文章" />
+        <span id="art-count" class="jcpc-badge-muted">显示 {ARTICLES.length} / {ARTICLES.length} 篇</span>
+      </div>
+
+      <div id="art-grid" class="jcpc-article-grid">
+        {ARTICLES.map((article) => (
+          <article class="jcpc-article-card" data-art-topic={article.topicSlug}>
+            <div class="jcpc-tag-row">
+              <span class="jcpc-chip">{article.topicLabel}</span>
+              <span class="jcpc-badge-muted">{article.intentType}</span>
+              <span class="jcpc-badge-muted">约 {article.readingMinutes} 分钟</span>
+            </div>
+            <h3>
+              <a href={`/articles/${article.slug}/`}>{article.title}</a>
+            </h3>
+            <p>{article.description}</p>
+            <div class="jcpc-article-meta" style="margin-top:auto; padding-top:8px; border-top:1px solid var(--jcpc-line); justify-content:space-between;">
+              <span>{article.datePublished} · 附 {article.faqs.length} 条问答</span>
+              <a href={`/articles/${article.slug}/`} style="font-weight:700;">阅读全文 →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <p id="art-empty" style="display:none; color:var(--jcpc-ink-muted); padding:20px 0;">未找到符合条件的文章，请更换筛选条件重试。</p>
+
+      <div class="jcpc-section-head" style="margin-top: 40px;">
+        <div>
+          <h2>六大内容专题方向</h2>
+          <p class="jcpc-section-sub">点击对应专题可直达品牌档案、资费表、工具或问答筛选视图。</p>
+        </div>
+        <a href="/faq/">查阅问答中心 →</a>
+      </div>
+
+      <div class="jcpc-triptych" style="grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));">
+        {ARTICLE_TOPICS.map((topic, idx) => (
+          <article class="jcpc-pillar">
+            <div class="jcpc-pillar-num">0{idx + 1}</div>
+            <h3>{topic.title}</h3>
+            <p>{topic.summary}</p>
+            <a href={topic.relatedUrl}>{topic.relatedLabel} →</a>
+          </article>
+        ))}
+      </div>
+
+      <div class="jcpc-section-head" style="margin-top: 36px;">
+        <div>
+          <h2>已开放品牌深度档案速览</h2>
+          <p class="jcpc-section-sub">每份档案均含完整套餐表、定价结构观察与 10 条品牌专属问答。</p>
+        </div>
+        <a href="/brands/">浏览完整品牌矩阵 →</a>
+      </div>
+
+      <div class="jcpc-dir-grid">
+        {BRANDS_ORDERED.map((brand) => (
+          <article class="jcpc-dir-card">
+            <div class="jcpc-dir-card-head">
+              <a class="jcpc-brand-name" href={`/brands/${brand.slug}/`}>#{brand.rank} {brand.name}</a>
+              <span class="jcpc-badge-muted">{brand.plans.length} 档</span>
+            </div>
+            <div class="jcpc-brand-meta">{brand.lineAttribute} · {brand.protocols.join(' / ')}</div>
+            <div style="font-size:0.86rem; color:var(--jcpc-ink-sub);">{brand.positioning}</div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var topicSel = document.getElementById('art-topic');
+      var search = document.getElementById('art-search');
+      var countEl = document.getElementById('art-count');
+      var emptyEl = document.getElementById('art-empty');
+      var cards = Array.from(document.querySelectorAll('#art-grid .jcpc-article-card'));
+
+      function filter() {
+        var t = topicSel.value;
+        var q = (search.value || '').trim().toLowerCase();
+        var shown = 0;
+        cards.forEach(function (card) {
+          var okT = t === 'all' || card.getAttribute('data-art-topic') === t;
+          var txt = (card.textContent || '').toLowerCase();
+          var okQ = !q || txt.indexOf(q) !== -1;
+          var show = okT && okQ;
+          card.style.display = show ? '' : 'none';
+          if (show) shown += 1;
+        });
+        countEl.textContent = '显示 ' + shown + ' / ' + cards.length + ' 篇';
+        emptyEl.style.display = shown === 0 ? 'block' : 'none';
+      }
+
+      topicSel.addEventListener('change', filter);
+      search.addEventListener('input', filter);
+    })();
+  </script>
+</BaseLayout>

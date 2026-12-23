@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { ARTICLES } from '../../lib/articles';
+import { SITE_INFO, getBrandBySlug } from '../../lib/ssot';
+import type { ArticleRecord, FaqItemRecord } from '../../lib/schema-types';
+import {
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildFaqPageJsonLd,
+} from '../../lib/schema';
+
+export function getStaticPaths() {
+  return ARTICLES.map((article, idx) => ({
+    params: { slug: article.slug },
+    props: {
+      article,
+      prevArticle: idx > 0 ? ARTICLES[idx - 1] : null,
+      nextArticle: idx < ARTICLES.length - 1 ? ARTICLES[idx + 1] : null,
+    },
+  }));
+}
+
+export interface Props {
+  article: ArticleRecord;
+  prevArticle: ArticleRecord | null;
+  nextArticle: ArticleRecord | null;
+}
+
+const { article, prevArticle, nextArticle } = Astro.props;
+const canonicalPath = `/articles/${article.slug}/`;
+
+const faqItems: FaqItemRecord[] = article.faqs.map((f) => ({
+  id: f.id,
+  scope: 'site',
+  brandSlug: null,
+  category: article.topicLabel,
+  question: f.question,
+  answer: f.answer,
+  showOnHome: false,
+}));
+
+const relatedBrandRecords = article.relatedBrands
+  .map((s) => getBrandBySlug(s))
+  .filter((b): b is NonNullable<typeof b> => Boolean(b));
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '测评文库', url: `${SITE_INFO.url}articles/` },
+    { name: article.title, url: `${SITE_INFO.url}articles/${article.slug}/` },
+  ]),
+  buildArticleJsonLd(article),
+  buildFaqPageJsonLd(faqItems),
+];
+---
+<BaseLayout
+  title={article.seoTitle}
+  description={article.description}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li><a href="/articles/">测评文库</a></li>
+          <li aria-current="page">{article.topicLabel}</li>
+        </ol>
+      </nav>
+      <div class="jcpc-tag-row" style="margin-top:10px;">
+        <span class="jcpc-chip">{article.topicLabel}</span>
+        <span class="jcpc-badge-muted">{article.intentType}</span>
+        <span class="jcpc-badge-muted">约 {article.readingMinutes} 分钟阅读</span>
+      </div>
+      <h1>{article.title}</h1>
+      <p class="jcpc-article-meta">
+        <span>发布日期：<time datetime={article.datePublished}>{article.datePublished}</time></span>
+        <span aria-hidden="true">·</span>
+        <span>更新日期：<time datetime={article.dateModified}>{article.dateModified}</time></span>
+      </p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap jcpc-article-layout">
+      <article class="jcpc-article-body jcpc-prose">
+        <div class="jcpc-answer-first">
+          <div class="jcpc-answer-label">核心结论速读</div>
+          <p>{article.answerFirst}</p>
+        </div>
+
+        {article.sections.map((section, idx) => (
+          <section class="jcpc-article-section" id={`sec-${idx + 1}`}>
+            <h2>{section.heading}</h2>
+            {section.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+            {section.bullets && section.bullets.length > 0 && (
+              <ul>
+                {section.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        {article.table && (
+          <section class="jcpc-article-section" id="sec-data">
+            <h2>{article.table.caption}</h2>
+            <div class="jcpc-table-wrap">
+              <table class="jcpc-table">
+                <thead>
+                  <tr>
+                    {article.table.headers.map((h) => (
+                      <th>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {article.table.rows.map((row) => (
+                    <tr>
+                      {row.map((cell) => (
+                        <td>{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="jcpc-price-sub" style="margin-top:8px;">
+              表中涉及的价格均按 2026-12 权威归档口径计算（仅环球梯展示 8 折参考价，其余品牌保留原价），实际成交金额以服务商结账页为准。
+            </p>
+          </section>
+        )}
+
+        <section class="jcpc-article-section" id="sec-faq">
+          <h2>常见问题（{faqItems.length} 条）</h2>
+          <FaqAccordion items={faqItems} openFirst={true} />
+        </section>
+
+        <nav class="jcpc-article-pager" aria-label="相邻文章">
+          {prevArticle ? (
+            <a href={`/articles/${prevArticle.slug}/`}>← {prevArticle.title}</a>
+          ) : (
+            <span />
+          )}
+          {nextArticle ? (
+            <a href={`/articles/${nextArticle.slug}/`}>{nextArticle.title} →</a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      </article>
+
+      <aside class="jcpc-article-aside" aria-label="本文导航与延伸阅读">
+        <div class="jcpc-card">
+          <h2 style="font-size:1rem; margin-bottom:10px;">章节目录</h2>
+          <ul class="jcpc-toc-list">
+            {article.sections.map((section, idx) => (
+              <li><a href={`#sec-${idx + 1}`}>{section.heading}</a></li>
+            ))}
+            {article.table && <li><a href="#sec-data">{article.table.caption}</a></li>}
+            <li><a href="#sec-faq">常见问题（{faqItems.length} 条）</a></li>
+          </ul>
+        </div>
+
+        <div class="jcpc-card">
+          <h2 style="font-size:1rem; margin-bottom:10px;">相关站内入口</h2>
+          <ul class="jcpc-toc-list">
+            {article.internalLinks.map((lnk) => (
+              <li>
+                <a href={lnk.url}><strong>{lnk.label}</strong></a>
+                <div class="jcpc-price-sub">{lnk.note}</div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {relatedBrandRecords.length > 0 && (
+          <div class="jcpc-card">
+            <h2 style="font-size:1rem; margin-bottom:10px;">文中提及品牌档案</h2>
+            <ul class="jcpc-toc-list">
+              {relatedBrandRecords.map((b) => (
+                <li>
+                  <a href={`/brands/${b.slug}/`}>#{b.rank} {b.name}</a>
+                  <span class="jcpc-price-sub"> · {b.plans.length} 档参考</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="站内搜索 — 机场测评2027"
+  description="通过 Pagefind 本地索引检索机场测评2027 的品牌档案、资费套餐与常见问题。"
+  canonicalPath="/search/"
+  noindex={true}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <h1>站内全文搜索</h1>
+      <p>输入品牌名、协议（VLESS / Trojan）、计费周期（年付 / 不限时）或优惠码快速定位对应页面。</p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap">
+      <div class="jcpc-card">
+        <div id="jcpc-pf-search"></div>
+        <noscript>
+          <p>请开启浏览器 JavaScript 以使用站内搜索，或直接浏览 <a href="/brands/">品牌档案</a>、<a href="/plans/">套餐资费</a> 与 <a href="/faq/">常见问答</a>。</p>
+        </noscript>
+      </div>
+    </div>
+  </section>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', function () {
+      if (typeof window.PagefindUI !== 'function') return;
+      var ui = new window.PagefindUI({
+        element: '#jcpc-pf-search',
+        showSubResults: true,
+        translations: {
+          placeholder: '搜索品牌、套餐、协议或问答…',
+          zero_results: '未找到与“[SEARCH_TERM]”相关的页面',
+          many_results: '共找到 [COUNT] 条相关结果',
+          one_result: '共找到 1 条相关结果',
+          load_more: '加载更多结果',
+          search_label: '站内检索',
+        },
+      });
+      var q = new URLSearchParams(window.location.search).get('q');
+      if (q && typeof ui.triggerSearch === 'function') {
+        ui.triggerSearch(q);
+      }
+    });
+  </script>
+</BaseLayout>

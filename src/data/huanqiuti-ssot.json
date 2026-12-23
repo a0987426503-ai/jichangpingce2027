@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1.0.0",
+  "brandSlug": "huanqiuti",
+  "brandName": "环球梯",
+  "sourceRef": "2026-12 权威归档 SSOT（原始价格未含折扣，派生层执行统一8折参考价）",
+  "verifiedAt": "2026-12-22",
+  "officialUrl": null,
+  "affiliateUrl": "https://123pps01.huanqiutiaff.com/#/?code=j5VBUvw0",
+  "inviteCode": "j5VBUvw0",
+  "couponCode": "HQ66",
+  "lineAttribute": "IEPL 物理专线",
+  "protocols": ["VLESS"],
+  "exclusiveDiscountRate": 0.8,
+  "bannedCancelledPlanRemoved": true,
+  "plans": [
+    {
+      "id": "hqt-student-annual",
+      "name": "环球学生套餐",
+      "cycle": "annual",
+      "originalPrice": 96,
+      "currency": "CNY",
+      "quotaGb": 60,
+      "resetRule": "按月重置 60GB，全年合计 720GB，一次支付年费",
+      "status": "active"
+    },
+    {
+      "id": "hqt-light-monthly",
+      "name": "环球轻享",
+      "cycle": "monthly",
+      "originalPrice": 19,
+      "currency": "CNY",
+      "quotaGb": 110,
+      "resetRule": "按月重置 110GB",
+      "status": "active"
+    },
+    {
+      "id": "hqt-cruise-monthly",
+      "name": "环球畅游",
+      "cycle": "monthly",
+      "originalPrice": 39,
+      "currency": "CNY",
+      "quotaGb": 280,
+      "resetRule": "按月重置 280GB",
+      "status": "active"
+    },
+    {
+      "id": "hqt-advance-monthly",
+      "name": "环球进阶",
+      "cycle": "monthly",
+      "originalPrice": 52,
+      "currency": "CNY",
+      "quotaGb": 420,
+      "resetRule": "按月重置 420GB",
+      "status": "active"
+    },
+    {
+      "id": "hqt-pro-monthly",
+      "name": "环球尊享",
+      "cycle": "monthly",
+      "originalPrice": 69,
+      "currency": "CNY",
+      "quotaGb": 600,
+      "resetRule": "按月重置 600GB",
+      "status": "active"
+    },
+    {
+      "id": "hqt-geek-monthly",
+      "name": "环球极客",
+      "cycle": "monthly",
+      "originalPrice": 128,
+      "currency": "CNY",
+      "quotaGb": 1200,
+      "resetRule": "按月重置 1200GB",
+      "status": "active"
+    },
+    {
+      "id": "hqt-backup-onetime",
+      "name": "环球备用包",
+      "cycle": "onetime",
+      "originalPrice": 39,
+      "currency": "CNY",
+      "quotaGb": 30,
+      "resetRule": "一次性不限时（不按月清零）",
+      "status": "active"
+    },
+    {
+      "id": "hqt-roam-onetime",
+      "name": "环球随行包",
+      "cycle": "onetime",
+      "originalPrice": 99,
+      "currency": "CNY",
+      "quotaGb": 80,
+      "resetRule": "一次性不限时（不按月清零）",
+      "status": "active"
+    },
+    {
+      "id": "hqt-flex-onetime",
+      "name": "环球灵活包",
+      "cycle": "onetime",
+      "originalPrice": 299,
+      "currency": "CNY",
+      "quotaGb": 400,
+      "resetRule": "一次性不限时（不按月清零）",
+      "status": "active"
+    },
+    {
+      "id": "hqt-bulk-onetime",
+      "name": "环球海量包",
+      "cycle": "onetime",
+      "originalPrice": 688,
+      "currency": "CNY",
+      "quotaGb": 1000,
+      "resetRule": "一次性不限时（不按月清零）",
+      "status": "active"
+    }
+  ]
+}

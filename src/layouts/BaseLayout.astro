@@ -1,0 +1,101 @@
+---
+import '../styles/theme.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { buildCanonicalUrl } from '../lib/seo';
+import { SITE_INFO } from '../lib/ssot';
+
+export interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  jsonLd?: Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  noindex = false,
+  ogType = 'website',
+  jsonLd = [],
+} = Astro.props;
+
+const canonicalUrl = buildCanonicalUrl(canonicalPath);
+const ogImage = `${SITE_INFO.url}favicon.svg`;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:site_name" content={SITE_INFO.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title={SITE_INFO.name} href="/rss.xml" />
+    {jsonLd.map((block) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(block)} />
+    ))}
+  </head>
+  <body>
+    <a class="jcpc-skip" href="#jcpc-main">跳至正文</a>
+    <SiteHeader currentPath={canonicalPath} />
+    <main id="jcpc-main">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script is:inline>
+      document.addEventListener('click', function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('[data-copy-code]') : null;
+        if (!btn) return;
+        var code = btn.getAttribute('data-copy-code') || '';
+        if (!code) return;
+        var origLabel = btn.getAttribute('data-orig-label') || btn.textContent || code;
+        if (!btn.getAttribute('data-orig-label')) {
+          btn.setAttribute('data-orig-label', origLabel);
+        }
+        function showResult(ok) {
+          btn.textContent = ok ? '已复制 ' + code : '请手动复制 ' + code;
+          setTimeout(function () { btn.textContent = origLabel; }, 2200);
+        }
+        function fallbackCopy(text) {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand && document.execCommand('copy');
+            document.body.removeChild(ta);
+            return !!ok;
+          } catch (e) {
+            return false;
+          }
+        }
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(code).then(
+            function () { showResult(true); },
+            function () { showResult(fallbackCopy(code)); }
+          );
+        } else {
+          showResult(fallbackCopy(code));
+        }
+      });
+    </script>
+  </body>
+</html>

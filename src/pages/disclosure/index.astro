@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../../lib/ssot';
+import { buildBreadcrumbJsonLd } from '../../lib/schema';
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '商业合作披露', url: `${SITE_INFO.url}disclosure/` },
+  ]),
+];
+---
+<BaseLayout
+  title="商业合作与推广链接披露 — 机场测评2027"
+  description="说明机场测评2027 站内推广链接属性、可能产生的佣金关系与价格数据独立呈现原则。"
+  canonicalPath="/disclosure/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">商业合作披露</li>
+        </ol>
+      </nav>
+      <h1>商业合作与推广链接披露</h1>
+      <p>简洁、坦诚地说明本站的出站链接性质与商业关系。</p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap" style="display:grid; gap:20px;">
+      <article class="jcpc-card jcpc-prose">
+        <h2>推广链接与佣金关系</h2>
+        <p>
+          本站部分指向服务商注册页面的出站链接包含推广邀请参数，并已统一标记 <code>rel="nofollow sponsored noopener noreferrer"</code>。读者通过这些链接完成注册或订阅时，本站可能获得来自服务商的推广佣金回报，这不会额外增加你的结账支出。
+        </p>
+        <h2>独立声明与决策建议</h2>
+        <p>
+          本站不是任何被收录品牌的官方网站或授权代理，也不对第三方服务商的服务连续性、隐私保护、速度表现或退款政策作出担保。套餐价格、优惠码有效性及具体权益请一律以服务商结账页面实时展示为准，并结合自身实际需求谨慎选择付费周期。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

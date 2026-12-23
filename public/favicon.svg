@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="机场测评2027">
+  <rect width="64" height="64" rx="10" fill="#9E1B32"/>
+  <rect x="8" y="8" width="48" height="48" rx="6" fill="none" stroke="#F9F7F8" stroke-width="2.5" stroke-opacity="0.88"/>
+  <path d="M19 22h11v4H23v12h7v4H19V22zm15 0h8c3.6 0 6 2.2 6 5.8s-2.4 5.8-6 5.8h-4v8.4h-4V22zm4 3.6v4.4h3.6c1.6 0 2.6-.8 2.6-2.2s-1-2.2-2.6-2.2H38z" fill="#FFFFFF"/>
+  <rect x="44" y="40" width="6" height="6" rx="1" fill="#FDE68A"/>
+</svg>

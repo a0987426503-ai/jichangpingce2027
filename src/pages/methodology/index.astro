@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../../lib/ssot';
+import { buildBreadcrumbJsonLd } from '../../lib/schema';
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '评测与排序方法', url: `${SITE_INFO.url}methodology/` },
+  ]),
+];
+---
+<BaseLayout
+  title="评测与排序方法说明 — 机场测评2027"
+  description="透明公开机场测评2027 的榜单生成规则、价格折算算术口径、全年共用总量区分原则及资料边界说明。"
+  canonicalPath="/methodology/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">评测与排序方法</li>
+        </ol>
+      </nav>
+      <h1>评测与排序方法说明</h1>
+      <p>将榜单席位来源、价格折算规则与数据引用边界摆在明处，方便读者独立核对。</p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap" style="display:grid; gap:20px;">
+      <article class="jcpc-card jcpc-prose">
+        <h2>一、综合榜单的排序机制</h2>
+        <p>
+          本站综合榜单涵盖 20 家现役服务商，由固定业务席位与建档初期一次性锁定的随机区间共同组成：第 1、2、3、7、8、9 位为固定席位；第 4–6 位与第 10–20 位各在对应分组内随机排列一次后写入锁定文件，确保页面刷新与版本更新不会导致名次跳动。
+        </p>
+        <p>
+          上述顺序属于站点展示排序规则，不等同于第三方实验室客观测速成绩；若你更关注绝对低价、折合月均或单 GB 成本，请前往 <a href="/plans/">套餐资费索引</a> 自行排序。
+        </p>
+      </article>
+
+      <article class="jcpc-card jcpc-prose">
+        <h2>二、价格折算与流量口径</h2>
+        <ul>
+          <li><strong>年付月均优先：</strong>所有年付套餐主价格按全年金额除以 12 计算月均对比值，同时保留一次支付的全年总价说明，不会将其包装为按月付款。</li>
+          <li><strong>全年共用总量保护：</strong>标明为“全年共用总量”的弹性年付套餐，仅对费用做月均折算，流量绝不除 12 写成月度配额。</li>
+          <li><strong>参考价口径：</strong>20 家服务商中仅环球梯前台按原始归档价乘以 0.8 展示 8折参考价并附划线原价；其余 19 家均按归档原始价格展示，最终成交价一律以服务商结账页为准。</li>
+          <li><strong>区间配额取值：</strong>若某套餐标明为区间流量（如 30–50GB/月），本站单 GB 参考值一律取保守下限计算。</li>
+        </ul>
+      </article>
+
+      <article class="jcpc-card jcpc-prose">
+        <h2>三、信息真实性与未公开字段处理</h2>
+        <p>
+          本站仅收录原始资料明确载明的套餐参数、线路声明、协议支持与优惠码；对未提供独立无参官网或未公开优惠码的服务商，直接保持“未公开”或“暂无公开记录”，绝不从推广域名猜测官网或编造延迟、丢包率与测速截图。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

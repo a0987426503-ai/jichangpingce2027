@@ -1,0 +1,124 @@
+---
+import { SITE_INFO } from '../lib/ssot';
+
+export interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navItems = [
+  { href: '/rankings/', label: '综合榜单' },
+  { href: '/plans/', label: '套餐资费' },
+  { href: '/brands/', label: '品牌档案' },
+  { href: '/articles/', label: '测评文库' },
+  { href: '/faq/', label: '常见问答' },
+];
+
+const isCurrent = (href: string) => {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(href);
+};
+---
+<header class="jcpc-rail">
+  <div class="jcpc-wrap jcpc-rail-inner">
+    <a class="jcpc-brand-mark" href="/">
+      <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="10" fill="#9E1B32" />
+        <rect x="8" y="8" width="48" height="48" rx="6" fill="none" stroke="#F9F7F8" stroke-width="2.5" stroke-opacity="0.88" />
+        <path d="M19 22h11v4H23v12h7v4H19V22zm15 0h8c3.6 0 6 2.2 6 5.8s-2.4 5.8-6 5.8h-4v8.4h-4V22zm4 3.6v4.4h3.6c1.6 0 2.6-.8 2.6-2.2s-1-2.2-2.6-2.2H38z" fill="#FFFFFF" />
+      </svg>
+      <span>{SITE_INFO.name}</span>
+    </a>
+
+    <nav class="jcpc-nav-desktop" aria-label="主导航">
+      {navItems.map((item) => (
+        <a
+          class="jcpc-nav-link"
+          href={item.href}
+          aria-current={isCurrent(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="jcpc-rail-actions">
+      <a class="jcpc-search-trigger" href="/search/" aria-label="站内搜索">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="20" y1="20" x2="16.5" y2="16.5" />
+        </svg>
+        <span class="jcpc-search-label">搜索</span>
+      </a>
+      <button
+        type="button"
+        class="jcpc-menu-btn"
+        aria-expanded="false"
+        aria-controls="jcpc-mobile-nav"
+        aria-label="展开菜单"
+        id="jcpc-menu-toggle"
+      >
+        菜单
+      </button>
+    </div>
+  </div>
+
+  <div id="jcpc-mobile-nav" class="jcpc-mobile-drawer" hidden>
+    <nav aria-label="移动端主导航">
+      <ul class="jcpc-mobile-list">
+        {navItems.map((item) => (
+          <li>
+            <a
+              class="jcpc-mobile-link"
+              href={item.href}
+              aria-current={isCurrent(item.href) ? 'page' : undefined}
+            >
+              <span>{item.label}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a class="jcpc-mobile-link" href="/compare/">
+            <span>品牌横向对比</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="jcpc-mobile-link" href="/tools/">
+            <span>算价与预算工具</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="jcpc-mobile-link" href="/search/">
+            <span>站内搜索</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('jcpc-menu-toggle');
+      var drawer = document.getElementById('jcpc-mobile-nav');
+      if (!btn || !drawer) return;
+      btn.addEventListener('click', function () {
+        var open = btn.getAttribute('aria-expanded') === 'true';
+        var next = !open;
+        btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+        btn.textContent = next ? '关闭' : '菜单';
+        if (next) {
+          drawer.removeAttribute('hidden');
+          drawer.classList.add('is-open');
+        } else {
+          drawer.classList.remove('is-open');
+          drawer.setAttribute('hidden', '');
+        }
+      });
+    })();
+  </script>
+</header>

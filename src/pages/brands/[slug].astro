@@ -1,0 +1,220 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { BRANDS_ORDERED, SITE_INFO, getRankingRuleLabel, type ResolvedBrand } from '../../lib/ssot';
+import { formatYuan } from '../../lib/pricing';
+import { buildBreadcrumbJsonLd, buildFaqPageJsonLd } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return BRANDS_ORDERED.map((brand, idx) => ({
+    params: { slug: brand.slug },
+    props: {
+      brand,
+      prevBrand: idx > 0 ? BRANDS_ORDERED[idx - 1] : null,
+      nextBrand: idx < BRANDS_ORDERED.length - 1 ? BRANDS_ORDERED[idx + 1] : null,
+    },
+  }));
+}
+
+export interface Props {
+  brand: ResolvedBrand;
+  prevBrand: ResolvedBrand | null;
+  nextBrand: ResolvedBrand | null;
+}
+
+const { brand, prevBrand, nextBrand } = Astro.props;
+const canonicalPath = `/brands/${brand.slug}/`;
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '品牌档案', url: `${SITE_INFO.url}brands/` },
+    { name: brand.name, url: `${SITE_INFO.url}brands/${brand.slug}/` },
+  ]),
+  buildFaqPageJsonLd(brand.faqs),
+];
+---
+<BaseLayout
+  title={`${brand.name}评测与套餐档案（#${brand.rank}）— 机场测评2027`}
+  description={`${brand.name}独立资料档案：收录 ${brand.plans.length} 档参考套餐、计费重置口径、${brand.lineAttribute}与 ${brand.protocols.join('/')} 协议说明及 10 条专属问答。`}
+  canonicalPath={canonicalPath}
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-profile-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li><a href="/brands/">品牌档案</a></li>
+          <li aria-current="page">{brand.name}</li>
+        </ol>
+      </nav>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:8px;">
+        <span class="jcpc-rank-num is-top">#{brand.rank}</span>
+        <span class="jcpc-badge-muted">{getRankingRuleLabel(brand.rankingRule)}</span>
+        {brand.protocols.map((p) => (
+          <span class="jcpc-chip">{p}</span>
+        ))}
+      </div>
+      <h1>{brand.name} 品牌档案与资费解析</h1>
+      <p style="margin:0; color:var(--jcpc-ink-sub); max-width:740px;">{brand.positioning}</p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap jcpc-profile-grid">
+      <aside class="jcpc-card" aria-label="核心档案参数">
+        <h2 style="font-size:1.05rem; margin-bottom:14px;">档案关键参数</h2>
+        <dl class="jcpc-kv-list">
+          <div class="jcpc-kv-row">
+            <dt>综合榜单位置</dt>
+            <dd>第 {brand.rank} 位（{getRankingRuleLabel(brand.rankingRule)}）</dd>
+          </div>
+          <div class="jcpc-kv-row">
+            <dt>线路声明</dt>
+            <dd>{brand.lineAttribute}</dd>
+          </div>
+          <div class="jcpc-kv-row">
+            <dt>支持协议</dt>
+            <dd>{brand.protocols.join(' / ')}</dd>
+          </div>
+          <div class="jcpc-kv-row">
+            <dt>归档套餐数量</dt>
+            <dd>{brand.plans.length} 档</dd>
+          </div>
+          <div class="jcpc-kv-row">
+            <dt>公开优惠码</dt>
+            <dd>
+              {brand.couponCode ? (
+                <button
+                  type="button"
+                  class="jcpc-chip jcpc-chip-code"
+                  data-copy-code={brand.couponCode}
+                >
+                  复制 {brand.couponCode}
+                </button>
+              ) : (
+                <span>暂无公开记录</span>
+              )}
+            </dd>
+          </div>
+          <div class="jcpc-kv-row">
+            <dt>独立无参主域</dt>
+            <dd class="jcpc-url-text">
+              {brand.officialUrl ? (
+                <a href={brand.officialUrl} target="_blank" rel="nofollow noopener noreferrer">{brand.officialUrl}</a>
+              ) : (
+                <span>未公开</span>
+              )}
+            </dd>
+          </div>
+          <div class="jcpc-kv-row">
+            <dt>资料更新日期</dt>
+            <dd class="jcpc-mono">{brand.verifiedAt}</dd>
+          </div>
+        </dl>
+
+        <div style="display:grid; gap:8px; margin-top:18px;">
+          <a
+            class="jcpc-btn-primary"
+            href={brand.affiliateUrl}
+            target="_blank"
+            rel="nofollow sponsored noopener noreferrer"
+          >
+            访问 {brand.name} 注册页
+          </a>
+          <a class="jcpc-btn-outline" href={`/compare/?a=${brand.slug}`}>加入横向对比</a>
+        </div>
+        <p style="font-size:0.78rem; color:var(--jcpc-ink-muted); margin:10px 0 0;">
+          推广入口与价格口径详见 <a href="/disclosure/">商业合作披露</a>。
+        </p>
+      </aside>
+
+      <div style="display:grid; gap:24px; min-width:0;">
+        <article class="jcpc-card jcpc-prose">
+          <h2 style="font-size:1.2rem;">定价结构与选型观察</h2>
+          <p>{brand.pricingCharacter}</p>
+          <div class="jcpc-split-2" style="margin-top:14px;">
+            <div>
+              <h3 style="font-size:0.98rem; margin-bottom:8px;">较为契合的人群</h3>
+              <ul style="margin:0; padding-left:18px; color:var(--jcpc-ink-sub); font-size:0.92rem;">
+                {brand.fitFor.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 style="font-size:0.98rem; margin-bottom:8px;">下单前留意事项</h3>
+              <ul style="margin:0; padding-left:18px; color:var(--jcpc-ink-sub); font-size:0.92rem;">
+                {brand.watchOuts.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <section>
+          <h2 style="font-size:1.2rem; margin:0 0 12px;">全部归档参考套餐（{brand.plans.length} 档）</h2>
+          <div class="jcpc-table-wrap">
+            <table class="jcpc-table">
+              <thead>
+                <tr>
+                  <th>套餐名称</th>
+                  <th>计费周期</th>
+                  <th>价格口径</th>
+                  <th>流量配额与重置规则</th>
+                  <th>单 GB 参考</th>
+                </tr>
+              </thead>
+              <tbody>
+                {brand.computedPlans.map((plan, idx) => (
+                  <tr>
+                    <td><strong>{plan.planName}</strong></td>
+                    <td>{plan.cycleLabel}</td>
+                    <td>
+                      <div class="jcpc-mono" style="font-weight:700;">
+                        {plan.primaryPriceDisplay}
+                        {plan.hasExclusiveDiscount && (
+                          <del style="margin-left:6px; font-weight:400; color:var(--jcpc-ink-muted);">
+                            {formatYuan(plan.originalPrice)}{plan.cycle === 'annual' || plan.cycle === 'custom' ? '/年' : ''}
+                          </del>
+                        )}
+                      </div>
+                      <div class="jcpc-price-sub">{plan.secondaryPriceDisplay}</div>
+                    </td>
+                    <td>
+                      <div>{plan.quotaLabel}</div>
+                      <div class="jcpc-price-sub">{brand.plans[idx].resetRule}</div>
+                    </td>
+                    <td class="jcpc-mono">{plan.unitPriceDisplay}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.82rem; color:var(--jcpc-ink-muted); margin:8px 0 0;">
+            来源口径：{brand.sourceNote}。实付金额及优惠适用条件以服务商结账页为准。
+          </p>
+        </section>
+
+        <section>
+          <h2 style="font-size:1.2rem; margin:0 0 12px;">{brand.name} 专属常见问题（{brand.faqs.length} 条）</h2>
+          <FaqAccordion items={brand.faqs} openFirst={true} />
+        </section>
+
+        <nav style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding-top:8px; border-top:1px solid var(--jcpc-line);" aria-label="相邻品牌档案">
+          {prevBrand ? (
+            <a href={`/brands/${prevBrand.slug}/`}>← #{prevBrand.rank} {prevBrand.name}</a>
+          ) : (
+            <span />
+          )}
+          {nextBrand ? (
+            <a href={`/brands/${nextBrand.slug}/`}>#{nextBrand.rank} {nextBrand.name} →</a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

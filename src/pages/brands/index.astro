@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PriceReadout from '../../components/PriceReadout.astro';
+import { BRANDS_ORDERED, SITE_INFO } from '../../lib/ssot';
+import { buildBreadcrumbJsonLd } from '../../lib/schema';
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '品牌档案', url: `${SITE_INFO.url}brands/` },
+  ]),
+];
+---
+<BaseLayout
+  title="20 家服务商品牌档案库 — 机场测评2027"
+  description="浏览 20 家核心跨境网络服务商的独立档案，汇总各自线路属性、协议支持、全部参考套餐、优惠码及 10 条专属问答。"
+  canonicalPath="/brands/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">品牌档案</li>
+        </ol>
+      </nav>
+      <h1>20 家核心品牌档案库</h1>
+      <p>每份档案均独立整理套餐结构、计费重置口径、选购留意点与 10 条品牌专属问答。</p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap">
+      <div class="jcpc-controls">
+        <input id="bd-search" class="jcpc-input" type="search" placeholder="输入品牌名称或线路关键词…" aria-label="搜索品牌档案" />
+        <select id="bd-proto" class="jcpc-select" aria-label="按协议筛选">
+          <option value="all">全部协议</option>
+          <option value="VLESS">VLESS</option>
+          <option value="Trojan">Trojan</option>
+        </select>
+      </div>
+
+      <div class="jcpc-dir-grid" id="bd-grid">
+        {BRANDS_ORDERED.map((brand) => (
+          <article class="jcpc-dir-card" data-name={brand.name.toLowerCase()} data-line={brand.lineAttribute.toLowerCase()} data-protos={brand.protocols.join(',')}>
+            <div class="jcpc-dir-card-head">
+              <a class="jcpc-brand-name" href={`/brands/${brand.slug}/`}>#{brand.rank} {brand.name}</a>
+              <span class="jcpc-badge-muted">{brand.plans.length} 档</span>
+            </div>
+            <div class="jcpc-tag-row">
+              {brand.protocols.map((p) => (
+                <span class="jcpc-chip">{p}</span>
+              ))}
+              {brand.couponCode && <span class="jcpc-badge-muted">码 {brand.couponCode}</span>}
+            </div>
+            <div class="jcpc-brand-meta">{brand.positioning}</div>
+            <PriceReadout pricing={brand.primarySummaryPlan} compact={true} />
+            <a class="jcpc-btn-outline" href={`/brands/${brand.slug}/`} style="margin-top:auto;">阅读档案与问答</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('bd-search');
+      var proto = document.getElementById('bd-proto');
+      var cards = Array.from(document.querySelectorAll('#bd-grid .jcpc-dir-card'));
+      function filter() {
+        var q = (input.value || '').trim().toLowerCase();
+        var p = proto.value;
+        cards.forEach(function (c) {
+          var okText = !q || (c.getAttribute('data-name') || '').indexOf(q) !== -1 || (c.getAttribute('data-line') || '').indexOf(q) !== -1;
+          var okProto = p === 'all' || (c.getAttribute('data-protos') || '').split(',').indexOf(p) !== -1;
+          c.style.display = okText && okProto ? '' : 'none';
+        });
+      }
+      input.addEventListener('input', filter);
+      proto.addEventListener('change', filter);
+    })();
+  </script>
+</BaseLayout>

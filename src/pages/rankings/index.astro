@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandRowCard from '../../components/BrandRowCard.astro';
+import { BRANDS_ORDERED, SITE_INFO } from '../../lib/ssot';
+import { buildBreadcrumbJsonLd, buildRankingItemListJsonLd } from '../../lib/schema';
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '综合榜单', url: `${SITE_INFO.url}rankings/` },
+  ]),
+  buildRankingItemListJsonLd(BRANDS_ORDERED),
+];
+---
+<BaseLayout
+  title="综合榜单（20家服务商）— 机场测评2027"
+  description="统一规则下的 20 家跨境网络服务综合榜单，支持按传输协议、计费周期与优惠码快速筛选，附透明排名方式说明。"
+  canonicalPath="/rankings/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">综合榜单</li>
+        </ol>
+      </nav>
+      <h1>20 家服务商综合榜单</h1>
+      <p>
+        全部条目读取同一份权威数据源与持久化排名锁，按统一排版展示协议支持、参考价与档案入口；需要按价格高低重新排序时，请前往
+        <a href="/plans/">套餐资费索引</a>。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap">
+      <div class="jcpc-controls" role="region" aria-label="榜单筛选">
+        <select id="rk-proto" class="jcpc-select" aria-label="按协议筛选">
+          <option value="all">全部协议</option>
+          <option value="VLESS">支持 VLESS</option>
+          <option value="Trojan">支持 Trojan</option>
+        </select>
+        <select id="rk-cycle" class="jcpc-select" aria-label="按套餐类型筛选">
+          <option value="all">全部计费类型</option>
+          <option value="monthly">含月付方案</option>
+          <option value="annual">含年付（按月重置）</option>
+          <option value="custom">含年付（全年总量）</option>
+          <option value="onetime">含不限时买断包</option>
+        </select>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.9rem; font-weight:600;">
+          <input type="checkbox" id="rk-coupon" />
+          仅看有公开优惠码
+        </label>
+        <span id="rk-count" class="jcpc-badge-muted">显示 20 / 20 家</span>
+      </div>
+
+      <div class="jcpc-rank-list" id="rk-list">
+        {BRANDS_ORDERED.map((brand) => (
+          <BrandRowCard brand={brand} />
+        ))}
+      </div>
+
+      <div class="jcpc-card" style="margin-top:28px;">
+        <h2 style="font-size:1.1rem; margin-bottom:8px;">排序规则与口径说明</h2>
+        <p class="jcpc-prose" style="margin:0; font-size:0.92rem; color:var(--jcpc-ink-sub);">
+          本榜单包含固定业务席位（第 1、2、3、7、8、9 位）与持久化区间锁定序列（第 4–6 位与第 10–20 位各在组内随机生成一次后锁定），并非客观第三方测速排行。部分出站链接含有商业推广关系，详见
+          <a href="/methodology/">评测与排序方法</a> 与 <a href="/disclosure/">商业合作披露</a>。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var protoSel = document.getElementById('rk-proto');
+      var cycleSel = document.getElementById('rk-cycle');
+      var couponChk = document.getElementById('rk-coupon');
+      var countEl = document.getElementById('rk-count');
+      var rows = Array.from(document.querySelectorAll('#rk-list .jcpc-brand-row'));
+      function apply() {
+        var proto = protoSel.value;
+        var cycle = cycleSel.value;
+        var needCoupon = couponChk.checked;
+        var shown = 0;
+        rows.forEach(function (row) {
+          var protos = (row.getAttribute('data-protocols') || '').split(',');
+          var cycles = (row.getAttribute('data-cycles') || '').split(',');
+          var hasCoupon = row.getAttribute('data-has-coupon') === '1';
+          var ok = true;
+          if (proto !== 'all' && protos.indexOf(proto) === -1) ok = false;
+          if (cycle !== 'all' && cycles.indexOf(cycle) === -1) ok = false;
+          if (needCoupon && !hasCoupon) ok = false;
+          row.style.display = ok ? '' : 'none';
+          if (ok) shown += 1;
+        });
+        countEl.textContent = '显示 ' + shown + ' / ' + rows.length + ' 家';
+      }
+      protoSel.addEventListener('change', apply);
+      cycleSel.addEventListener('change', apply);
+      couponChk.addEventListener('change', apply);
+    })();
+  </script>
+</BaseLayout>

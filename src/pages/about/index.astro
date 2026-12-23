@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../../lib/ssot';
+import { buildBreadcrumbJsonLd } from '../../lib/schema';
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '关于本站', url: `${SITE_INFO.url}about/` },
+  ]),
+];
+---
+<BaseLayout
+  title="关于本站与联络方式 — 机场测评2027"
+  description="了解机场测评2027 的定位、独立核算原则与内容勘误联络方式。"
+  canonicalPath="/about/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">关于本站</li>
+        </ol>
+      </nav>
+      <h1>关于 {SITE_INFO.name}</h1>
+      <p>专注于计费周期透明化、套餐单价横向核算与常见选型答疑的中文参考站点。</p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap" style="display:grid; gap:20px;">
+      <article class="jcpc-card jcpc-prose">
+        <h2>站点定位</h2>
+        <p>
+          {SITE_INFO.name}（{SITE_INFO.domain}）围绕“看清周期、算对单价、理性选型”组织内容。我们不追求铺设夸张弹窗或堆砌未经核验的测速神话，而是把 20 家现役服务商的套餐账单、线路与协议声明、200 篇专题长文以及 2,212 条实际选购疑问整理成结构清晰、可检索、可对比的索引手册。
+        </p>
+      </article>
+
+      <article class="jcpc-card jcpc-prose">
+        <h2>联络与勘误反馈</h2>
+        <p>
+          如发现某项套餐规格、价格或推广链接发生变动，或有合作咨询需求，可通过 Telegram 与我们联系：
+          <a href={SITE_INFO.telegramUrl} target="_blank" rel="nofollow noopener noreferrer">
+            {SITE_INFO.telegramHandle}
+          </a>。
+        </p>
+        <p>
+          该账号仅用于站点内容勘误与交流合作，不代表任何第三方服务商官方客服，亦不处理注册、订单或退款售后事务。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

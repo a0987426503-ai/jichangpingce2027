@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../../lib/ssot';
+import { buildBreadcrumbJsonLd } from '../../lib/schema';
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '隐私政策', url: `${SITE_INFO.url}privacy/` },
+  ]),
+];
+---
+<BaseLayout
+  title="隐私政策 — 机场测评2027"
+  description="说明机场测评2027 静态站点的隐私处理方式、本地交互计算与外部链接跳转边界。"
+  canonicalPath="/privacy/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">隐私政策</li>
+        </ol>
+      </nav>
+      <h1>隐私政策</h1>
+      <p>生效日期：{SITE_INFO.referenceDate}</p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap">
+      <article class="jcpc-card jcpc-prose">
+        <h2>无账号浏览与零留存计算</h2>
+        <p>
+          {SITE_INFO.name} 整站以预生成静态网页形式分发，访客无需注册账号即可阅读档案、查询问答与对比资费。全站检索、套餐条件筛选、横向席位比较以及单价折算器均依托终端设备自有脚本即时运算，你键入的预算、关键词或流量数值绝不回传远端服务器，也不会被写入任何追踪画像。
+        </p>
+        <h2>外链跳转边界</h2>
+        <p>
+          点击任何指向第三方服务商注册页或 Telegram 的外链离开本站后，即进入相应平台的独立网络环境并受对方隐私条款与账单规则约束；在填写真实联系方式或发起付费之前，建议先通读该平台当前发布的最新条款细则。
+        </p>
+        <h2>本地安全策略</h2>
+        <p>
+          本站部署配置文件预设了严格的浏览器安全响应头（包括防范嵌入、禁止资源类型嗅探与最小化脚本来源），仅允许加载站内静态资源及检索所需的 WebAssembly 索引模块，不引入来历不明的广告追踪脚本。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

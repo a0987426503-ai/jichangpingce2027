@@ -1,0 +1,231 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ALL_PLANS_FLATTENED, SITE_INFO } from '../../lib/ssot';
+import { buildBreadcrumbJsonLd } from '../../lib/schema';
+
+const matcherData = ALL_PLANS_FLATTENED.map((p) => ({
+  brandRank: p.brandRank,
+  brandName: p.brandName,
+  brandSlug: p.brandSlug,
+  planName: p.planName,
+  cycle: p.cycle,
+  cycleLabel: p.cycleLabel,
+  displayPrice: p.displayPrice,
+  monthlyEq: p.monthlyEquivalentPrice ?? p.displayPrice,
+  quotaGb: p.quotaGb,
+  quotaLabel: p.quotaLabel,
+  unitDisplay: p.unitPriceDisplay,
+  primaryPriceDisplay: p.primaryPriceDisplay,
+  secondaryPriceDisplay: p.secondaryPriceDisplay,
+  monthlyCapacity:
+    p.cycle === 'annual' || p.cycle === 'monthly' ? p.quotaGb : p.quotaGb,
+}));
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '单 GB 折算与预算工具', url: `${SITE_INFO.url}tools/` },
+  ]),
+];
+---
+<BaseLayout
+  title="单 GB 成本折算器与预算匹配工具 — 机场测评2027"
+  description="纯本地实时计算的套餐单价工具：支持按月付、年付月均、全年共用总量与一次性买断包精确折算每 GB 成本，并按预算筛选适配方案。"
+  canonicalPath="/tools/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">单 GB 与预算工具</li>
+        </ol>
+      </nav>
+      <h1>单 GB 成本折算与预算匹配工具</h1>
+      <p>运算过程全程在访客端脚本内即时完成，不上传任何输入数字，也不会混淆整年共用流量池与逐月清零配额。</p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap" style="display:grid; gap:28px;">
+      <div class="jcpc-card">
+        <h2 style="margin-bottom:14px;">工具一：套餐单 GB 成本与月均折算器</h2>
+        <div class="jcpc-tool-grid">
+          <div class="jcpc-field">
+            <label for="calc-cycle">账期类别</label>
+            <select id="calc-cycle" class="jcpc-select">
+              <option value="monthly">逐月结算（每期刷新）</option>
+              <option value="annual">整年付清（逐月刷新配额）</option>
+              <option value="custom">整年付清（整年共享总量）</option>
+              <option value="onetime">买断制（余量常存不清零）</option>
+            </select>
+          </div>
+          <div class="jcpc-field">
+            <label for="calc-price">实付总额（人民币元）</label>
+            <input id="calc-price" class="jcpc-input" type="number" min="1" step="0.1" value="96" />
+          </div>
+          <div class="jcpc-field">
+            <label for="calc-gb" id="calc-gb-label">单月配额（GB）</label>
+            <input id="calc-gb" class="jcpc-input" type="number" min="1" step="1" value="60" />
+          </div>
+        </div>
+        <div class="jcpc-result-band jcpc-prose" id="calc-result"></div>
+      </div>
+
+      <div class="jcpc-card">
+        <h2 style="margin-bottom:14px;">工具二：按预算与流量筛选参考方案</h2>
+        <div class="jcpc-tool-grid">
+          <div class="jcpc-field">
+            <label for="mat-cycle">意向账期</label>
+            <select id="mat-cycle" class="jcpc-select">
+              <option value="monthly">逐月灵活付</option>
+              <option value="annual">整年付（逐月刷新）</option>
+              <option value="custom">整年付（共享总量池）</option>
+              <option value="onetime">买断不清零包</option>
+            </select>
+          </div>
+          <div class="jcpc-field">
+            <label for="mat-budget">现金上限（元，整年按总账填）</label>
+            <input id="mat-budget" class="jcpc-input" type="number" min="1" step="1" value="30" />
+          </div>
+          <div class="jcpc-field">
+            <label for="mat-gb">流量底线（GB）</label>
+            <input id="mat-gb" class="jcpc-input" type="number" min="1" step="10" value="100" />
+          </div>
+        </div>
+        <div id="mat-summary" style="margin:14px 0 10px; font-size:0.9rem; color:var(--jcpc-ink-sub);"></div>
+        <div class="jcpc-table-wrap">
+          <table class="jcpc-table">
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>档位</th>
+                <th>参考报价</th>
+                <th>额度规则</th>
+                <th>每 GB 成本</th>
+              </tr>
+            </thead>
+            <tbody id="mat-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="jcpc-card jcpc-prose">
+        <h2 style="font-size:1.15rem; margin-bottom:10px;">三组算账误区自检清单</h2>
+        <div class="jcpc-triptych">
+          <div class="jcpc-pillar">
+            <div class="jcpc-pillar-num">误区 01</div>
+            <h3>拿池化总量再除十二</h3>
+            <p>例如某方案写着整年共用 70GB，若误把 70 除以 12 当成“月均可用 5.8G”，就忽视了它可在单月爆发使用的弹性本质；费用可以平摊看，流量池只能按整年核算。</p>
+          </div>
+          <div class="jcpc-pillar">
+            <div class="jcpc-pillar-num">误区 02</div>
+            <h3>只盯最低每 GB 忽略闲置</h3>
+            <p>假定 520GB 月付折算最便宜，但如果你全月只消耗 75GB，其余 445GB 到期清零，真正花掉的每 GB 实际代价反而远高于轻量档位。</p>
+          </div>
+          <div class="jcpc-pillar">
+            <div class="jcpc-pillar-num">误区 03</div>
+            <h3>忘了二次核实节点倍率</h3>
+            <p>折算器按标准一倍率流量测算。假如某地区专用节点标示 1.5 倍或 2 倍计费，真实可用容量会相应缩水，下单前应在面板内确认清楚倍率细则。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline id="mat-data" type="application/json" set:html={JSON.stringify(matcherData)} />
+  <script is:inline>
+    (function () {
+      var cCycle = document.getElementById('calc-cycle');
+      var cPrice = document.getElementById('calc-price');
+      var cGb = document.getElementById('calc-gb');
+      var cGbLabel = document.getElementById('calc-gb-label');
+      var cRes = document.getElementById('calc-result');
+
+      function updateCalc() {
+        var cycle = cCycle.value;
+        var price = Number(cPrice.value);
+        var gb = Number(cGb.value);
+        cGbLabel.textContent = cycle === 'custom'
+          ? '全年共用总流量（GB）'
+          : cycle === 'onetime'
+            ? '买断总流量（GB）'
+            : '每月流量（GB）';
+        if (!(price > 0) || !(gb > 0)) {
+          cRes.textContent = '请输入大于 0 的账单总价与流量数值。';
+          return;
+        }
+        if (cycle === 'annual') {
+          var totalGb = gb * 12;
+          cRes.textContent =
+            '折合月均约 ¥' + (price / 12).toFixed(2) + '/月（一次支付年付 ¥' + price.toFixed(2).replace(/\.00$/, '') + '）｜全年累计 ' +
+            totalGb + 'GB｜每 GB 参考 ¥' + (price / totalGb).toFixed(3) + '/GB';
+        } else if (cycle === 'custom') {
+          cRes.textContent =
+            '折合月均约 ¥' + (price / 12).toFixed(2) + '/月（一次支付年付 ¥' + price.toFixed(2).replace(/\.00$/, '') + '）｜全年共用 ' +
+            gb + 'GB（不折算成月流量）｜每 GB 参考 ¥' + (price / gb).toFixed(3) + '/GB';
+        } else if (cycle === 'monthly') {
+          cRes.textContent =
+            '按月支付 ¥' + price.toFixed(2).replace(/\.00$/, '') + '/月｜每月重置 ' +
+            gb + 'GB｜每 GB 参考 ¥' + (price / gb).toFixed(3) + '/GB';
+        } else {
+          cRes.textContent =
+            '一次性买断 ¥' + price.toFixed(2).replace(/\.00$/, '') + '｜总计 ' +
+            gb + 'GB 不清零｜每 GB 参考 ¥' + (price / gb).toFixed(3) + '/GB';
+        }
+      }
+      cCycle.addEventListener('change', updateCalc);
+      cPrice.addEventListener('input', updateCalc);
+      cGb.addEventListener('input', updateCalc);
+      updateCalc();
+
+      var allPlans = JSON.parse(document.getElementById('mat-data').textContent || '[]');
+      var mCycle = document.getElementById('mat-cycle');
+      var mBudget = document.getElementById('mat-budget');
+      var mGb = document.getElementById('mat-gb');
+      var mSum = document.getElementById('mat-summary');
+      var mTbody = document.getElementById('mat-tbody');
+
+      function updateMatch() {
+        var cyc = mCycle.value;
+        var budget = Number(mBudget.value);
+        var minGb = Number(mGb.value);
+        var hits = allPlans
+          .filter(function (p) {
+            return p.cycle === cyc && p.displayPrice <= budget && p.quotaGb >= minGb;
+          })
+          .sort(function (a, b) { return a.displayPrice - b.displayPrice; });
+        mSum.textContent = '共匹配 ' + hits.length + ' 档参考方案（按参考总价从低到高排列）。';
+        mTbody.innerHTML = '';
+        if (hits.length === 0) {
+          var tr0 = document.createElement('tr');
+          var td0 = document.createElement('td');
+          td0.colSpan = 5;
+          td0.textContent = '当前条件下暂无匹配档位，可适当提高预算上限或降低流量下限。';
+          tr0.appendChild(td0);
+          mTbody.appendChild(tr0);
+          return;
+        }
+        hits.forEach(function (p) {
+          var tr = document.createElement('tr');
+          var td1 = document.createElement('td');
+          var a = document.createElement('a');
+          a.href = '/brands/' + p.brandSlug + '/';
+          a.textContent = '#' + p.brandRank + ' ' + p.brandName;
+          td1.appendChild(a);
+          var td2 = document.createElement('td'); td2.textContent = p.planName;
+          var td3 = document.createElement('td'); td3.textContent = p.primaryPriceDisplay + ' · ' + p.secondaryPriceDisplay;
+          var td4 = document.createElement('td'); td4.textContent = p.quotaLabel;
+          var td5 = document.createElement('td'); td5.className = 'jcpc-mono'; td5.textContent = p.unitDisplay;
+          tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4); tr.appendChild(td5);
+          mTbody.appendChild(tr);
+        });
+      }
+      mCycle.addEventListener('change', updateMatch);
+      mBudget.addEventListener('input', updateMatch);
+      mGb.addEventListener('input', updateMatch);
+      updateMatch();
+    })();
+  </script>
+</BaseLayout>

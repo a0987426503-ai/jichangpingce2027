@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_INFO } from '../../lib/ssot';
+import { buildBreadcrumbJsonLd } from '../../lib/schema';
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '免责声明', url: `${SITE_INFO.url}disclaimer/` },
+  ]),
+];
+---
+<BaseLayout
+  title="免责声明 — 机场测评2027"
+  description="明确机场测评2027 收录资料的时效边界、非官方属性及合理合规使用提醒。"
+  canonicalPath="/disclaimer/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">免责声明</li>
+        </ol>
+      </nav>
+      <h1>免责声明</h1>
+      <p>请在查阅本站内容及跳转外部服务前阅读以下边界说明。</p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap">
+      <article class="jcpc-card jcpc-prose">
+        <h2>资料时效与准确性</h2>
+        <p>
+          本站收录的套餐价格、流量规格、重置周期与优惠码均基于标明时期的公开归档资料整理，仅供参考与横向比价之用。服务商可能随时调整价格、下架档位或更改服务条款，最终成交条件以服务商官方结账页面为准。
+        </p>
+        <h2>合规使用与风险自担</h2>
+        <p>
+          本站仅提供公开网络技术常识、计费方式解析与第三方服务资料索引。读者在访问或使用任何第三方服务前，须自行遵守所在地法律法规及平台服务条款，并对个人订阅选择与网络行为独立承担责任。
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

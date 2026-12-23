@@ -1,0 +1,299 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandRowCard from '../components/BrandRowCard.astro';
+import PriceReadout from '../components/PriceReadout.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import { ARTICLE_COUNTS } from '../lib/articles';
+import {
+  ALL_PLANS_FLATTENED,
+  ARTICLE_TOPICS,
+  BRANDS_ORDERED,
+  HOME_FAQS,
+  SITE_INFO,
+  SSOT_COUNTS,
+} from '../lib/ssot';
+
+const totalUniqueFaqs = SSOT_COUNTS.uniqueFaqs + ARTICLE_COUNTS.faqs;
+import {
+  buildFaqPageJsonLd,
+  buildOrganizationJsonLd,
+  buildRankingItemListJsonLd,
+  buildWebSiteJsonLd,
+} from '../lib/schema';
+
+const topTen = BRANDS_ORDERED.slice(0, 10);
+const restTen = BRANDS_ORDERED.slice(10);
+
+const monthlySamples = ALL_PLANS_FLATTENED.filter((p) => p.cycle === 'monthly')
+  .sort((a, b) => a.displayPrice - b.displayPrice)
+  .slice(0, 6);
+
+const annualSamples = ALL_PLANS_FLATTENED.filter((p) => p.cycle === 'annual' || p.cycle === 'custom')
+  .sort((a, b) => (a.monthlyEquivalentPrice ?? a.displayPrice) - (b.monthlyEquivalentPrice ?? b.displayPrice))
+  .slice(0, 6);
+
+const onetimeSamples = ALL_PLANS_FLATTENED.filter((p) => p.cycle === 'onetime')
+  .sort((a, b) => a.displayPrice - b.displayPrice)
+  .slice(0, 6);
+
+const homeJsonLd = [
+  buildWebSiteJsonLd(),
+  buildOrganizationJsonLd(),
+  buildRankingItemListJsonLd(BRANDS_ORDERED),
+  buildFaqPageJsonLd(HOME_FAQS),
+];
+---
+<BaseLayout
+  title="机场测评2027 — 透明计费周期与 20 家跨境网络服务选型参考"
+  description="独立消费者视角的机场测评与资费索引参考，按同一算术口径列出 20 家品牌档案、78 档参考套餐、月均折算、横向对比工具与真实问答。"
+  canonicalPath="/"
+  jsonLd={homeJsonLd}
+>
+  <section class="jcpc-statement">
+    <div class="jcpc-wrap">
+      <p class="jcpc-eyebrow">独立消费者参考</p>
+      <h1>机场测评2027：理清真实计费周期与选型差异</h1>
+      <p class="jcpc-statement-lead">
+        把月付弹性、年付折合月均与一次性不限时流量包放在同一把尺子上核对，减少误读与决策噪音。
+      </p>
+      <div class="jcpc-statement-cta">
+        <a class="jcpc-btn-primary" href="/rankings/">浏览综合榜单</a>
+        <div class="jcpc-inline-links">
+          <a href="/plans/">套餐资费索引</a>
+          <a href="/compare/">横向对比工具</a>
+          <a href="/methodology/">评测口径说明</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap">
+      <div class="jcpc-triptych">
+        <article class="jcpc-pillar">
+          <div class="jcpc-pillar-num">01</div>
+          <h3>同口径算清真实花费</h3>
+          <p>年付优先展示折合月均价并同步标明一次支付总额，严格区分按月重置与全年共用总量。</p>
+          <a href="/plans/">进入资费索引 →</a>
+        </article>
+        <article class="jcpc-pillar">
+          <div class="jcpc-pillar-num">02</div>
+          <h3>并排对比与预算估算</h3>
+          <p>选择多款品牌对比协议、线路声明与优惠码，并借助单 GB 成本折算器快速核对预算边界。</p>
+          <a href="/compare/">打开对比与工具 →</a>
+        </article>
+        <article class="jcpc-pillar">
+          <div class="jcpc-pillar-num">03</div>
+          <h3>独立文库与完整问答</h3>
+          <p>集中整理 {ARTICLE_COUNTS.published} 篇专题指南与 {totalUniqueFaqs} 条真实问答，支持关键词检索与分类筛选。</p>
+          <a href="/faq/">查阅问答中心 →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap">
+      <div class="jcpc-section-head">
+        <div>
+          <h2>综合榜单前十（统一信息层级）</h2>
+          <p class="jcpc-section-sub">共收录 {SSOT_COUNTS.brands} 家核心品牌，采用同一档案字段与计费展示标准。</p>
+        </div>
+        <a class="jcpc-btn-outline" href="/rankings/">查看全部 20 家榜单</a>
+      </div>
+
+      <div class="jcpc-rank-list">
+        {topTen.map((brand) => (
+          <BrandRowCard brand={brand} />
+        ))}
+      </div>
+
+      <div class="jcpc-section-head" style="margin-top: 32px;">
+        <div>
+          <h2>第 11 至第 20 位品牌名录</h2>
+          <p class="jcpc-section-sub">点击任一卡片可查阅完整套餐表、线路协议声明与 10 条专属问答。</p>
+        </div>
+        <a href="/brands/">浏览品牌矩阵 →</a>
+      </div>
+
+      <div class="jcpc-dir-grid">
+        {restTen.map((brand) => (
+          <article class="jcpc-dir-card">
+            <div class="jcpc-dir-card-head">
+              <a class="jcpc-brand-name" href={`/brands/${brand.slug}/`}>
+                #{brand.rank} {brand.name}
+              </a>
+              <span class="jcpc-badge-muted">{brand.plans.length} 档</span>
+            </div>
+            <div class="jcpc-brand-meta">{brand.lineAttribute} · {brand.protocols.join(' / ')}</div>
+            <PriceReadout pricing={brand.primarySummaryPlan} compact={true} />
+          </article>
+        ))}
+      </div>
+
+      <p class="jcpc-footnote">
+        综合榜单包含固定业务席位与持久化区间锁定序列，部分注册链接含推广关系，详见
+        <a href="/methodology/">评测与排序方法</a> 与 <a href="/disclosure/">商业合作披露</a>。
+      </p>
+    </div>
+  </section>
+
+  <section class="jcpc-section" style="background: var(--jcpc-surface); border-top: 1px solid var(--jcpc-line); border-bottom: 1px solid var(--jcpc-line);">
+    <div class="jcpc-wrap">
+      <div class="jcpc-section-head">
+        <div>
+          <h2>按付费周期快速对照</h2>
+          <p class="jcpc-section-sub">以下展示三类常见计费模式的低门槛代表方案，全部数据读取自同一数据源（归档口径 {SITE_INFO.archiveLabel}）。</p>
+        </div>
+        <a href="/plans/">查看全量 {SSOT_COUNTS.plans} 档 →</a>
+      </div>
+
+      <div class="jcpc-tabs" role="tablist" aria-label="计费周期切换">
+        <button class="jcpc-tab is-active" type="button" role="tab" aria-selected="true" data-home-tab="monthly">月付弹性档</button>
+        <button class="jcpc-tab" type="button" role="tab" aria-selected="false" data-home-tab="annual">年付低月均档</button>
+        <button class="jcpc-tab" type="button" role="tab" aria-selected="false" data-home-tab="onetime">不限时备用包</button>
+      </div>
+
+      <div class="jcpc-panel is-active" data-home-panel="monthly">
+        <div class="jcpc-table-wrap">
+          <table class="jcpc-table">
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>套餐名称</th>
+                <th>展示价格</th>
+                <th>流量配额</th>
+                <th>单 GB 参考</th>
+              </tr>
+            </thead>
+            <tbody>
+              {monthlySamples.map((row) => (
+                <tr>
+                  <td><a href={`/brands/${row.brandSlug}/`}>#{row.brandRank} {row.brandName}</a></td>
+                  <td>{row.planName}</td>
+                  <td class="jcpc-mono">
+                    {row.primaryPriceDisplay}
+                    {row.hasExclusiveDiscount && <span class="jcpc-badge-muted" style="margin-left:6px;">8折参考</span>}
+                  </td>
+                  <td>{row.quotaLabel}</td>
+                  <td class="jcpc-mono">{row.unitPriceDisplay}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="jcpc-panel" data-home-panel="annual">
+        <div class="jcpc-table-wrap">
+          <table class="jcpc-table">
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>套餐名称</th>
+                <th>月均优先展示</th>
+                <th>流量口径</th>
+                <th>单 GB 参考</th>
+              </tr>
+            </thead>
+            <tbody>
+              {annualSamples.map((row) => (
+                <tr>
+                  <td><a href={`/brands/${row.brandSlug}/`}>#{row.brandRank} {row.brandName}</a></td>
+                  <td>{row.planName}</td>
+                  <td>
+                    <span class="jcpc-mono" style="font-weight:700;">{row.primaryPriceDisplay}</span>
+                    <div class="jcpc-price-sub">{row.secondaryPriceDisplay}</div>
+                  </td>
+                  <td>{row.quotaLabel}</td>
+                  <td class="jcpc-mono">{row.unitPriceDisplay}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="jcpc-panel" data-home-panel="onetime">
+        <div class="jcpc-table-wrap">
+          <table class="jcpc-table">
+            <thead>
+              <tr>
+                <th>品牌</th>
+                <th>套餐名称</th>
+                <th>一次性价格</th>
+                <th>流量配额</th>
+                <th>单 GB 参考</th>
+              </tr>
+            </thead>
+            <tbody>
+              {onetimeSamples.map((row) => (
+                <tr>
+                  <td><a href={`/brands/${row.brandSlug}/`}>#{row.brandRank} {row.brandName}</a></td>
+                  <td>{row.planName}</td>
+                  <td class="jcpc-mono">
+                    {row.primaryPriceDisplay}
+                    {row.hasExclusiveDiscount && <span class="jcpc-badge-muted" style="margin-left:6px;">8折参考</span>}
+                  </td>
+                  <td>{row.quotaLabel}</td>
+                  <td class="jcpc-mono">{row.unitPriceDisplay}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap">
+      <div class="jcpc-split-2">
+        <div class="jcpc-card">
+          <div class="jcpc-section-head" style="margin-bottom:14px;">
+            <h2>测评文库主题目录</h2>
+            <a href="/articles/">进入文库 →</a>
+          </div>
+          <div style="display:grid; gap:12px;">
+            {ARTICLE_TOPICS.map((topic) => (
+              <div style="padding-bottom:12px; border-bottom:1px solid var(--jcpc-line);">
+                <div style="font-weight:700; margin-bottom:2px;">
+                  <a href={topic.relatedUrl}>{topic.title}</a>
+                </div>
+                <div style="font-size:0.88rem; color:var(--jcpc-ink-sub);">{topic.summary}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="jcpc-card">
+          <div class="jcpc-section-head" style="margin-bottom:14px;">
+            <h2>选型与计费常见问题</h2>
+            <a href="/faq/">全部 {totalUniqueFaqs} 条 →</a>
+          </div>
+          <FaqAccordion items={HOME_FAQS} openFirst={true} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var tabs = document.querySelectorAll('[data-home-tab]');
+      var panels = document.querySelectorAll('[data-home-panel]');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var key = tab.getAttribute('data-home-tab');
+          tabs.forEach(function (t) {
+            var active = t === tab;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          panels.forEach(function (p) {
+            p.classList.toggle('is-active', p.getAttribute('data-home-panel') === key);
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,51 @@
+---
+import type { ResolvedBrand } from '../lib/ssot';
+import PriceReadout from './PriceReadout.astro';
+
+export interface Props {
+  brand: ResolvedBrand;
+}
+
+const { brand } = Astro.props;
+---
+<article class="jcpc-brand-row" data-protocols={brand.protocols.join(',')} data-has-coupon={brand.couponCode ? '1' : '0'} data-cycles={Array.from(new Set(brand.plans.map((p) => p.cycle))).join(',')}>
+  <span class:list={['jcpc-rank-num', brand.rank <= 3 && 'is-top']} aria-label={`第 ${brand.rank} 名`}>
+    {brand.rank}
+  </span>
+
+  <div class="jcpc-brand-info">
+    <div class="jcpc-brand-title-line">
+      <a class="jcpc-brand-name" href={`/brands/${brand.slug}/`}>{brand.name}</a>
+      {brand.protocols.map((proto) => (
+        <span class="jcpc-chip">{proto}</span>
+      ))}
+      {brand.couponCode && (
+        <button
+          type="button"
+          class="jcpc-chip jcpc-chip-code"
+          data-copy-code={brand.couponCode}
+          aria-label={`复制 ${brand.name} 优惠码 ${brand.couponCode}`}
+        >
+          码 {brand.couponCode}
+        </button>
+      )}
+    </div>
+    <div class="jcpc-brand-meta">
+      {brand.lineAttribute} · {brand.plans.length} 档参考方案 · 起始：{brand.primarySummaryPlan.planName}
+    </div>
+  </div>
+
+  <PriceReadout pricing={brand.primarySummaryPlan} />
+
+  <div class="jcpc-row-actions">
+    <a class="jcpc-btn-outline" href={`/brands/${brand.slug}/`}>品牌档案</a>
+    <a
+      class="jcpc-btn-subtle"
+      href={brand.affiliateUrl}
+      target="_blank"
+      rel="nofollow sponsored noopener noreferrer"
+    >
+      访问服务商
+    </a>
+  </div>
+</article>

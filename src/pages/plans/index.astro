@@ -1,0 +1,219 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ALL_PLANS_FLATTENED, SITE_INFO, SSOT_COUNTS } from '../../lib/ssot';
+import { formatYuan } from '../../lib/pricing';
+import { buildBreadcrumbJsonLd } from '../../lib/schema';
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '套餐资费索引', url: `${SITE_INFO.url}plans/` },
+  ]),
+];
+---
+<BaseLayout
+  title="套餐资费索引（78档参考方案）— 机场测评2027"
+  description="汇总 20 家服务商全部 78 档参考套餐，支持按月付、年付月均、全年共用总量与不限时流量包筛选及单 GB 排序。"
+  canonicalPath="/plans/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">套餐资费索引</li>
+        </ol>
+      </nav>
+      <h1>78 档套餐资费总账本</h1>
+      <p>
+        汇总全部 {SSOT_COUNTS.plans} 档在售参考规格（档期 {SITE_INFO.archiveLabel}）。凡遇跨年账单均把月均折算额放在首行并附整年实付说明；池化年付仅折算费用，绝不摊薄总量，成交金额以结账页为准。
+      </p>
+    </div>
+  </div>
+
+  <section class="jcpc-section" id="monthly">
+    <div class="jcpc-wrap" id="annual">
+      <div class="jcpc-card" style="margin-bottom:20px;">
+        <h2 style="font-size:1.08rem; margin-bottom:8px;">读表前先把四类账期分清</h2>
+        <div class="jcpc-split-2" style="gap:12px 20px; font-size:0.9rem; color:var(--jcpc-ink-sub);">
+          <p style="margin:0;">
+            <strong>常规月付</strong>适合首次接触某服务商时控制试错支出，月底额度刷新且资金占用最轻；表中显示 8折参考的条目仅限环球梯，其余 19 家均为归档原标价。
+          </p>
+          <p style="margin:0;">
+            <strong>月刷新年付</strong>通常拉低单 GB 门槛，但结账仍须一次性付清整年账款，未用完的当月余量不滚动到下个账期；务必先核实自己每月是否真的能用满对应配额。
+          </p>
+          <p style="margin:0;">
+            <strong>整年池化总量</strong>与月刷新不同，一年内任意月份都能灵活取用，非常适合平时少用、假期突然冲高的人群；为避免误读，表格严格保留整年共用上限。
+          </p>
+          <p style="margin:0;">
+            <strong>买断不清零包</strong>省去了到期清零的压力，代价是单位 GB 标价普遍偏高，适合当作主力故障时的备用通道或超低频跨区差旅工具。
+          </p>
+        </div>
+      </div>
+
+      <div class="jcpc-controls" id="onetime">
+        <div class="jcpc-tabs" style="margin:0;">
+          <button class="jcpc-tab is-active" type="button" data-plan-filter="all">全部 ({ALL_PLANS_FLATTENED.length})</button>
+          <button class="jcpc-tab" type="button" data-plan-filter="monthly">月付</button>
+          <button class="jcpc-tab" type="button" data-plan-filter="annual">月刷新年付</button>
+          <button class="jcpc-tab" type="button" data-plan-filter="custom">池化年付</button>
+          <button class="jcpc-tab" type="button" data-plan-filter="onetime">买断包</button>
+        </div>
+        <select id="pl-sort" class="jcpc-select" aria-label="排序方式">
+          <option value="rank">榜单默认序</option>
+          <option value="price-asc">参考总价升序</option>
+          <option value="monthly-asc">折合月均升序</option>
+          <option value="unit-asc">每 GB 成本升序</option>
+        </select>
+        <input id="pl-search" class="jcpc-input" type="search" placeholder="筛选品牌或方案名…" aria-label="筛选套餐" />
+      </div>
+
+      <div class="jcpc-table-wrap">
+        <table class="jcpc-table" id="pl-table">
+          <thead>
+            <tr>
+              <th>序号 / 品牌</th>
+              <th>档位标题</th>
+              <th>账期模式</th>
+              <th>参考价与实付周期</th>
+              <th>额度规则</th>
+              <th>均价/GB</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody id="pl-body">
+            {ALL_PLANS_FLATTENED.map((row) => {
+              const modeShort =
+                row.cycle === 'monthly'
+                  ? '逐月结算'
+                  : row.cycle === 'annual'
+                    ? '整年·月清'
+                    : row.cycle === 'custom'
+                      ? '整年·共用池'
+                      : '买断·常存';
+              const payNote =
+                row.cycle === 'monthly'
+                  ? row.hasExclusiveDiscount
+                    ? '8折参考 · 逐月续订'
+                    : '原标价 · 逐月续订'
+                  : row.cycle === 'onetime'
+                    ? row.hasExclusiveDiscount
+                      ? '8折参考 · 买断一次付'
+                      : '原标价 · 买断一次付'
+                    : row.hasExclusiveDiscount
+                      ? `8折参考整年 ${formatYuan(row.displayPrice)}（一次付清）`
+                      : `整年总款 ${formatYuan(row.displayPrice)}（一次付清）`;
+              const quotaShort =
+                row.cycle === 'annual'
+                  ? `月限 ${row.quotaGb}G / 整年累 ${row.quotaGb * 12}G`
+                  : row.cycle === 'custom'
+                    ? `全年共享池 ${row.quotaGb}G`
+                    : row.cycle === 'monthly'
+                      ? `月配 ${row.quotaGb}G`
+                      : `余量常存 ${row.quotaGb}G`;
+              return (
+              <tr
+                data-cycle={row.cycle}
+                data-rank={row.brandRank}
+                data-price={row.displayPrice}
+                data-monthly={row.monthlyEquivalentPrice ?? 999999}
+                data-unit={row.unitPricePerGb ?? 999999}
+                data-text={`${row.brandName} ${row.planName} ${row.resetRule}`.toLowerCase()}
+              >
+                <td>
+                  <a href={`/brands/${row.brandSlug}/`}>
+                    <strong>#{row.brandRank} {row.brandName}</strong>
+                  </a>
+                </td>
+                <td>{row.planName}</td>
+                <td><span class="jcpc-badge-muted">{modeShort}</span></td>
+                <td>
+                  <div class="jcpc-mono" style="font-weight:700;">
+                    {row.primaryPriceDisplay}
+                    {row.hasExclusiveDiscount && (
+                      <del style="margin-left:6px; font-weight:400; color:var(--jcpc-ink-muted);">
+                        {formatYuan(row.originalPrice)}
+                      </del>
+                    )}
+                  </div>
+                  <div class="jcpc-price-sub">{payNote}</div>
+                </td>
+                <td>{quotaShort}</td>
+                <td class="jcpc-mono">{row.unitPriceDisplay}</td>
+                <td>
+                  <a
+                    href={row.affiliateUrl}
+                    target="_blank"
+                    rel="nofollow sponsored noopener noreferrer"
+                  >
+                    前往
+                  </a>
+                </td>
+              </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="jcpc-card jcpc-prose" style="margin-top:22px;">
+        <h2 style="font-size:1.08rem; margin-bottom:8px;">关于区间流量与单位成本排序的补充说明</h2>
+        <p style="margin:0; font-size:0.9rem; color:var(--jcpc-ink-sub);">
+          当个别服务商在套餐介绍里给出区间容量（例如快狸标称每月 30–50GB）时，本页排序统一取最保守的下限值作分母，防止高估真实性价比。另外，每 GB 标价越低往往伴随更高的资金锁定或更高的月度起购门槛，点击排序时建议结合自身过往三十天的真实流量消耗日志综合判断；若想直接测算自定义组合，也可移步 <a href="/tools/">成本折算工具</a>。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var filterBtns = Array.from(document.querySelectorAll('[data-plan-filter]'));
+      var sortSel = document.getElementById('pl-sort');
+      var searchInput = document.getElementById('pl-search');
+      var tbody = document.getElementById('pl-body');
+      var rows = Array.from(tbody.querySelectorAll('tr'));
+      var activeFilter = 'all';
+
+      function syncHash() {
+        var h = (window.location.hash || '').replace('#', '');
+        if (h === 'monthly' || h === 'annual' || h === 'onetime' || h === 'custom') {
+          activeFilter = h;
+          filterBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b.getAttribute('data-plan-filter') === activeFilter);
+          });
+        }
+      }
+
+      function render() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var sortKey = sortSel.value;
+        var sorted = rows.slice().sort(function (a, b) {
+          if (sortKey === 'price-asc') return Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
+          if (sortKey === 'monthly-asc') return Number(a.getAttribute('data-monthly')) - Number(b.getAttribute('data-monthly'));
+          if (sortKey === 'unit-asc') return Number(a.getAttribute('data-unit')) - Number(b.getAttribute('data-unit'));
+          return Number(a.getAttribute('data-rank')) - Number(b.getAttribute('data-rank'));
+        });
+        sorted.forEach(function (r) {
+          var matchCycle = activeFilter === 'all' || r.getAttribute('data-cycle') === activeFilter;
+          var matchText = !q || (r.getAttribute('data-text') || '').indexOf(q) !== -1;
+          r.style.display = matchCycle && matchText ? '' : 'none';
+          tbody.appendChild(r);
+        });
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-plan-filter') || 'all';
+          filterBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+          render();
+        });
+      });
+      sortSel.addEventListener('change', render);
+      searchInput.addEventListener('input', render);
+      window.addEventListener('hashchange', function () { syncHash(); render(); });
+      syncHash();
+      render();
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="页面未找到 — 机场测评2027"
+  description="请求的页面不存在，请返回首页或通过主导航访问榜单、品牌档案、资费索引与常见问答。"
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <section class="jcpc-section">
+    <div class="jcpc-wrap" style="text-align:center; padding:48px 0;">
+      <p class="jcpc-eyebrow">404</p>
+      <h1 style="margin:8px 0 12px;">没有找到这个页面</h1>
+      <p style="color:var(--jcpc-ink-sub); margin:0 auto 24px; max-width:520px;">
+        链接可能已经调整或输入有误，可以从下列入口继续浏览站内有效内容。
+      </p>
+      <div class="jcpc-statement-cta">
+        <a class="jcpc-btn-primary" href="/">返回首页</a>
+        <div class="jcpc-inline-links">
+          <a href="/rankings/">综合榜单</a>
+          <a href="/plans/">套餐资费</a>
+          <a href="/articles/">测评文库</a>
+          <a href="/faq/">常见问答</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

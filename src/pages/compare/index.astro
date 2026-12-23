@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { BRANDS_ORDERED, SITE_INFO } from '../../lib/ssot';
+import { buildBreadcrumbJsonLd } from '../../lib/schema';
+
+const comparePayload = BRANDS_ORDERED.map((b) => ({
+  slug: b.slug,
+  rank: b.rank,
+  name: b.name,
+  lineAttribute: b.lineAttribute,
+  protocols: b.protocols,
+  couponCode: b.couponCode,
+  officialUrl: b.officialUrl,
+  affiliateUrl: b.affiliateUrl,
+  planCount: b.plans.length,
+  entryMonthly: b.entryMonthlyPlan
+    ? {
+        name: b.entryMonthlyPlan.planName,
+        price: b.entryMonthlyPlan.primaryPriceDisplay,
+        sub: b.entryMonthlyPlan.secondaryPriceDisplay,
+        quota: b.entryMonthlyPlan.quotaLabel,
+        unit: b.entryMonthlyPlan.unitPriceDisplay,
+      }
+    : null,
+  entryAnnual: b.entryAnnualPlan
+    ? {
+        name: b.entryAnnualPlan.planName,
+        price: b.entryAnnualPlan.primaryPriceDisplay,
+        sub: b.entryAnnualPlan.secondaryPriceDisplay,
+        quota: b.entryAnnualPlan.quotaLabel,
+        unit: b.entryAnnualPlan.unitPriceDisplay,
+      }
+    : null,
+  entryOnetime: b.entryOnetimePlan
+    ? {
+        name: b.entryOnetimePlan.planName,
+        price: b.entryOnetimePlan.primaryPriceDisplay,
+        sub: b.entryOnetimePlan.secondaryPriceDisplay,
+        quota: b.entryOnetimePlan.quotaLabel,
+        unit: b.entryOnetimePlan.unitPriceDisplay,
+      }
+    : null,
+}));
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', url: SITE_INFO.url },
+    { name: '多品牌横向对比', url: `${SITE_INFO.url}compare/` },
+  ]),
+];
+---
+<BaseLayout
+  title="多品牌横向对比工具 — 机场测评2027"
+  description="自由选取 2 至 4 家跨境网络服务商并排对比线路声明、协议支持、入门月付、年付月均、不限时买断包与公开优惠码。"
+  canonicalPath="/compare/"
+  jsonLd={jsonLd}
+>
+  <div class="jcpc-page-head">
+    <div class="jcpc-wrap">
+      <nav class="jcpc-crumb" aria-label="面包屑">
+        <ol>
+          <li><a href="/">首页</a></li>
+          <li aria-current="page">多品牌横向对比</li>
+        </ol>
+      </nav>
+      <h1>多品牌横向对比</h1>
+      <p>最多同时并排比较 4 家品牌，所有价格、周期与协议数据均实时读取自统一数据源。</p>
+    </div>
+  </div>
+
+  <section class="jcpc-section">
+    <div class="jcpc-wrap">
+      <div class="jcpc-tool-grid" style="margin-bottom:20px;">
+        <div class="jcpc-field">
+          <label for="cmp-a">对比席位 A</label>
+          <select id="cmp-a" class="jcpc-select">
+            {BRANDS_ORDERED.map((b, i) => (
+              <option value={b.slug} selected={i === 0}>#{b.rank} {b.name}</option>
+            ))}
+          </select>
+        </div>
+        <div class="jcpc-field">
+          <label for="cmp-b">对比席位 B</label>
+          <select id="cmp-b" class="jcpc-select">
+            {BRANDS_ORDERED.map((b, i) => (
+              <option value={b.slug} selected={i === 1}>#{b.rank} {b.name}</option>
+            ))}
+          </select>
+        </div>
+        <div class="jcpc-field">
+          <label for="cmp-c">对比席位 C（可选）</label>
+          <select id="cmp-c" class="jcpc-select">
+            <option value="">不选</option>
+            {BRANDS_ORDERED.map((b, i) => (
+              <option value={b.slug} selected={i === 2}>#{b.rank} {b.name}</option>
+            ))}
+          </select>
+        </div>
+        <div class="jcpc-field">
+          <label for="cmp-d">对比席位 D（可选）</label>
+          <select id="cmp-d" class="jcpc-select">
+            <option value="">不选</option>
+            {BRANDS_ORDERED.map((b) => (
+              <option value={b.slug}>#{b.rank} {b.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div class="jcpc-table-wrap">
+        <table class="jcpc-table" id="cmp-table">
+          <thead id="cmp-thead"></thead>
+          <tbody id="cmp-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="jcpc-triptych" style="margin-top:28px;">
+        <article class="jcpc-pillar">
+          <div class="jcpc-pillar-num">步骤 A</div>
+          <h3>先对齐相同账期再比高低</h3>
+          <p>把年付月均直接拿去和纯月付最低档硬比容易产生错觉。横向查看两家品牌时，优先确认双方是否都设有你打算实际付款的周期，再核对月刷新与共用池差异。</p>
+        </article>
+        <article class="jcpc-pillar">
+          <div class="jcpc-pillar-num">步骤 B</div>
+          <h3>核对设备协议与升档弹性</h3>
+          <p>若家中同时存在老旧路由器插件与新款手机，优先关注声明双协议支持（VLESS 与 Trojan）的候选项；若预期流量将来会涨，也要留意有没有 300GB 以上的可升档阶梯。</p>
+        </article>
+        <article class="jcpc-pillar">
+          <div class="jcpc-pillar-num">步骤 C</div>
+          <h3>先留冷备再决定长期订阅</h3>
+          <p>选中主力品牌后，与其马上拍板重金锁定全年，不如留出一笔买断不清零的小额备用预算，降低单一家服务临时维护期间失联或切换不及时的风险。</p>
+        </article>
+      </div>
+
+      <div class="jcpc-card jcpc-prose" style="margin-top:20px;">
+        <h2 style="font-size:1.1rem; margin-bottom:8px;">横向比较时容易忽略的三个细节</h2>
+        <p style="margin:0 0 8px; font-size:0.92rem; color:var(--jcpc-ink-sub);">
+          第一，部分服务商公开资料中只给出带邀请参数的推广入口，未另行提供无参独立主域，表格会如实标注“未公开”，不会拿推广域顶替官网。第二，标称 IEPL、IPLC 或 BGP 属于商家公开声明的线路属性，并非本站实验室测出的固定延迟数值，不同宽带运营商表现会有个体差异。第三，优惠码是否可叠加以及最终扣款币种或汇率折算，请一律回到结账页面核对后再确认支付。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline id="cmp-data" type="application/json" set:html={JSON.stringify(comparePayload)} />
+  <script is:inline>
+    (function () {
+      var dataEl = document.getElementById('cmp-data');
+      var brands = JSON.parse(dataEl.textContent || '[]');
+      var bySlug = {};
+      brands.forEach(function (b) { bySlug[b.slug] = b; });
+
+      var selects = ['cmp-a', 'cmp-b', 'cmp-c', 'cmp-d'].map(function (id) { return document.getElementById(id); });
+      var params = new URLSearchParams(window.location.search);
+      var pa = params.get('a');
+      if (pa && bySlug[pa]) selects[0].value = pa;
+
+      function fmtPlan(p) {
+        if (!p) return '未设此类型';
+        return p.price + '（' + p.sub + '）\n' + p.name + ' · ' + p.quota + ' · ' + p.unit;
+      }
+
+      function render() {
+        var chosen = selects.map(function (s) { return bySlug[s.value]; }).filter(Boolean);
+        var thead = document.getElementById('cmp-thead');
+        var tbody = document.getElementById('cmp-tbody');
+        thead.innerHTML = '';
+        tbody.innerHTML = '';
+
+        var hr = document.createElement('tr');
+        var h0 = document.createElement('th');
+        h0.textContent = '对比维度';
+        hr.appendChild(h0);
+        chosen.forEach(function (b) {
+          var th = document.createElement('th');
+          var a = document.createElement('a');
+          a.href = '/brands/' + b.slug + '/';
+          a.textContent = '#' + b.rank + ' ' + b.name;
+          th.appendChild(a);
+          hr.appendChild(th);
+        });
+        thead.appendChild(hr);
+
+        var rows = [
+          ['线路声明', function (b) { return b.lineAttribute; }],
+          ['支持协议', function (b) { return b.protocols.join(' / '); }],
+          ['归档套餐数', function (b) { return b.planCount + ' 档'; }],
+          ['入门月付参考', function (b) { return fmtPlan(b.entryMonthly); }],
+          ['入门年付参考（月均优先）', function (b) { return fmtPlan(b.entryAnnual); }],
+          ['不限时流量包参考', function (b) { return fmtPlan(b.entryOnetime); }],
+          ['公开优惠码', function (b) { return b.couponCode ? b.couponCode : '暂无公开记录'; }],
+          ['独立无参主域', function (b) { return b.officialUrl ? b.officialUrl : '未公开'; }],
+        ];
+
+        rows.forEach(function (def) {
+          var tr = document.createElement('tr');
+          var td0 = document.createElement('th');
+          td0.textContent = def[0];
+          tr.appendChild(td0);
+          chosen.forEach(function (b) {
+            var td = document.createElement('td');
+            td.style.whiteSpace = 'pre-line';
+            td.textContent = def[1](b);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+
+      selects.forEach(function (s) { s.addEventListener('change', render); });
+      render();
+    })();
+  </script>
+</BaseLayout>
